@@ -10,7 +10,7 @@
     "consult": "Consult"
   },
   "hero": {
-    "overline": "Criminal Defense · Beijing",
+    "overline": "Legal Services · Beijing",
     "name": "Wu Jie",
     "nameTitle": "Attorney at Law",
     "tagline": "Every life deserves to be taken seriously.",
@@ -35,17 +35,48 @@
     "body2": "She believes that standing up for a defendant in court is not merely a job — it is the respect every life is owed.",
     "cta": "Learn More About Me",
     "outcomesTitle": "Representative Outcomes",
-    "outcomes": ["Acquittals", "Non-prosecution decisions", "Death sentence commutations", "Suspended sentences and reduced penalties", "\"Housing-for-elderly\" fraud — prompted MoJ notarization reform"]
+    "outcomes": [
+      "Acquittals",
+      "Non-prosecution decisions",
+      "Death sentence commutations",
+      "Suspended sentences and reduced penalties",
+      "\"Housing-for-elderly\" fraud — prompted MoJ notarization reform"
+    ]
   },
   "practiceSection": {
     "sectionLabel": "Core Practice Areas",
     "headline": "What I Can Do for You",
     "areas": [
-      { "id": "civil", "badge": "Non-Contentious · Litigation · Arbitration", "title": "Civil & Commercial Disputes", "desc": "Civil and commercial dispute resolution and non-contentious matters, including contract disputes, corporate governance, and equity." },
-      { "id": "capital", "badge": "SPC & MoJ Designated", "title": "Capital Approval & Review Cases", "desc": "Nationally designated legal aid attorney for capital cases; full representation through death penalty review proceedings." },
-      { "id": "acquittal", "badge": "Acquittal / Non-Prosecution", "title": "Acquittal · Exempt · Non-Prosecution · Dismissal", "desc": "Systematic evidence and procedure review to achieve the best possible outcome." },
-      { "id": "corruption", "badge": "Provincial · Ministerial Level", "title": "Corruption & Official Misconduct", "desc": "Defense representation in provincial and ministerial level corruption cases and designated investigations." },
-      { "id": "commutation", "badge": "Sentence Commutation", "title": "Serious Felony Commutation & Charge Reduction", "desc": "Pursuing commutation, charge reduction, or penalty mitigation for clients with existing serious felony convictions." }
+      {
+        "id": "corruption",
+        "badge": "Provincial · Ministerial · Classified",
+        "title": "Corruption & Senior Official Cases",
+        "desc": "Defense representation in provincial and ministerial-level cases, serving financial executives, state enterprise leaders, and government officials facing criminal prosecution."
+      },
+      {
+        "id": "economic",
+        "badge": "Corporate Criminal · White-Collar",
+        "title": "Economic Crimes & Corporate Criminal Defense",
+        "desc": "Specialised in serious economic crimes facing entrepreneurs and high-net-worth individuals: insider trading, commercial secrets, financial fraud, digital currency, and tax offenses."
+      },
+      {
+        "id": "civil",
+        "badge": "M&A · Arbitration · Litigation",
+        "title": "Civil & Commercial Dispute Resolution",
+        "desc": "Billion-RMB corporate M&A, complex commercial arbitration, and high-stakes litigation for leading enterprises and high-net-worth clients across China."
+      },
+      {
+        "id": "commutation",
+        "badge": "Commutation · Charge Reduction",
+        "title": "Serious Felony Commutation & Reduction",
+        "desc": "Pursuing commutation, charge reduction, and penalty mitigation through second-instance defense, precise charge dissection, and retrial petitions."
+      },
+      {
+        "id": "capital",
+        "badge": "SPC & MoJ Designated",
+        "title": "Capital Approval & Death Penalty Review",
+        "desc": "Nationally designated by both the Supreme People's Court and Ministry of Justice, qualified to represent defendants at the highest-level capital review stage."
+      }
     ],
     "learnMore": "Learn more →"
   },
@@ -81,12 +112,21 @@
     "colPractice": "Practice",
     "colMore": "More",
     "links": {
-      "intro": "Profile", "education": "Education", "roles": "Roles",
-      "fields": "Practice Fields", "experience": "Experience", "philosophy": "Philosophy",
-      "capital": "Capital Defense", "civil": "Civil & Commercial",
-      "acquittal": "Acquittal", "corruption": "Corruption Cases",
-      "commutation": "Commutation", "publications": "Publications",
-      "videos": "News & Law", "qa": "Q&A", "contact": "Contact"
+      "intro": "Profile",
+      "education": "Education",
+      "roles": "Roles",
+      "fields": "Practice Fields",
+      "experience": "Experience",
+      "philosophy": "Philosophy",
+      "capital": "Capital Defense",
+      "civil": "Civil & Commercial",
+      "acquittal": "Acquittal",
+      "corruption": "Corruption Cases",
+      "commutation": "Commutation",
+      "publications": "Publications",
+      "videos": "News & Law",
+      "qa": "Q&A",
+      "contact": "Contact"
     },
     "disclaimer": "Disclaimer: Content on this site is for general informational purposes only and does not constitute legal advice. Contacting this office through this website does not establish an attorney-client relationship.",
     "icp": "京ICP备2026123456号-1",
@@ -117,10 +157,15 @@
       "phone": "010-83913636"
     },
     "quickLabels": {
-      "name": "Name", "gender": "Gender", "party": "Party",
-      "license": "License", "location": "Location",
-      "experience": "Experience", "fields": "Fields",
-      "email": "Email", "phone": "Phone"
+      "name": "Name",
+      "gender": "Gender",
+      "party": "Party",
+      "license": "License",
+      "location": "Location",
+      "experience": "Experience",
+      "fields": "Fields",
+      "email": "Email",
+      "phone": "Phone"
     },
     "consult": "Schedule a Consultation",
     "introTable": {
@@ -132,18 +177,42 @@
       "fields": "Criminal Defense · Internet & Technology Law · Civil & Commercial Dispute Resolution",
       "publication": "Data Asset Accounting: A Complete Guide (China Machine Press)",
       "labels": {
-        "name": "Name", "almaMater": "Alma Mater", "party": "Party",
-        "firm": "Firm", "profession": "Profession", "fields": "Practice Fields",
+        "name": "Name",
+        "almaMater": "Alma Mater",
+        "party": "Party",
+        "firm": "Firm",
+        "profession": "Profession",
+        "fields": "Practice Fields",
         "publication": "Key Publication"
       }
     },
     "introBio": "My name is Wu Jie. I am a Beijing-based attorney with 13 years in practice, specialising in criminal defense, internet and technology law, and civil and commercial dispute resolution. I serve as Deputy Director of the Management Committee and Senior Partner at Beijing Xingnuo Law Firm.",
     "education": [
-      { "degree": "Doctoral (in progress)", "school": "Beijing Normal University", "field": "Criminal Law — Disciplinary Oversight", "status": "In progress" },
-      { "degree": "Master's", "school": "China University of Political Science and Law", "field": "Commercial Law Management", "status": "Completed" },
-      { "degree": "Bachelor's", "school": "CUPL — School of Civil, Commercial & Economic Law", "field": "Law", "status": "Completed" }
+      {
+        "degree": "Doctoral (in progress)",
+        "school": "Beijing Normal University",
+        "field": "Criminal Law — Disciplinary Oversight",
+        "status": "In progress"
+      },
+      {
+        "degree": "Master's",
+        "school": "China University of Political Science and Law",
+        "field": "Commercial Law Management",
+        "status": "Completed"
+      },
+      {
+        "degree": "Bachelor's",
+        "school": "CUPL — School of Civil, Commercial & Economic Law",
+        "field": "Law",
+        "status": "Completed"
+      }
     ],
-    "eduLabels": { "degree": "Degree", "school": "Institution", "field": "Field", "status": "Status" },
+    "eduLabels": {
+      "degree": "Degree",
+      "school": "Institution",
+      "field": "Field",
+      "status": "Status"
+    },
     "rolesTitle": "Firm & Professional Roles",
     "rolesHighlighted": [
       "Deputy Director, Management Committee & Senior Partner — Beijing Xingnuo Law Firm",
@@ -177,7 +246,12 @@
     "practiceFieldsBody3": "Wu Jie is one of a small number of senior professionals in China who hold global data compliance certifications across all major jurisdictions — European (GDPR-DPO), Chinese (CIPP-PIP, among the first cohort), and American (ISACA) — alongside two senior-level MIIT qualifications.",
     "expYears": "Years in practice: 13",
     "expBio1": "As head of the criminal legal aid programme at Zhicheng Charity, she led representation in the landmark \"housing-for-elderly\" fraud case, prompting MoJ to issue the \"Five Prohibitions\" on notarial practice.",
-    "outcomes": ["Acquittals", "Non-prosecution decisions", "Sentence commutations", "Suspended / reduced sentences"],
+    "outcomes": [
+      "Acquittals",
+      "Non-prosecution decisions",
+      "Sentence commutations",
+      "Suspended / reduced sentences"
+    ],
     "caseTitle": "\"Housing-for-Elderly\" Fraud Case — MoJ Notarization Reform",
     "caseBody": "Representing victims of a large-scale fraud targeting elderly Beijing residents. The case generated nationwide media coverage and directly led the Ministry of Justice to issue the \"Five Prohibitions\" notice on notarial practice.",
     "teachingTitle": "CCTV Legal Lecture Hall Host / CUPL External Lecturer",
@@ -196,52 +270,128 @@
     "consultCta": "Consult on This Area",
     "areas": [
       {
-        "id": "civil",
+        "id": "corruption",
         "num": "01",
+        "title": "Corruption & Senior Official Cases",
+        "en": "职务犯罪类案件",
+        "badge": "Provincial · Ministerial · Classified Cases",
+        "body": "Specialised defense in provincial and ministerial-level corruption cases and classified investigations, serving financial executives, state enterprise leaders, and government officials. Extensive experience operating within high-pressure political environments to deliver precise, results-oriented defense.",
+        "cases": [
+          {
+            "type": "Deputy Governor of Beijing Bank — Embezzlement & Bribery",
+            "text": "Major financial executive corruption case. Defense team mounted a decisive challenge to the key financial-chain evidence, systematically undermining the prosecution's core allegations and moving the case in a favourable direction.",
+            "outcome": "Core prosecution allegations effectively dismantled"
+          },
+          {
+            "type": "Former Party Secretary & President, Provincial Tobacco Company — Bribery",
+            "text": "Ministerial-level case. Defense built a central argument around the limits of official authority and the nexus of benefit transfer, successfully destabilising the prosecution's case framework during trial.",
+            "outcome": "Prosecution case framework effectively dismantled"
+          },
+          {
+            "type": "President, International Trust Company — Embezzlement & Bribery",
+            "text": "Major financial-sector corruption case. Defense presented a decisive challenge to key financial-chain evidence, reversing the direction of the case and achieving the optimal outcome.",
+            "outcome": "Key evidence successfully challenged; case turned in client's favour"
+          },
+          {
+            "type": "Senior Official, Ministry of Foreign Affairs — Classified Investigation",
+            "text": "Sensitive case involving the core domain of national foreign affairs. Defense conducted multi-dimensional representation under strict confidentiality protocols, effectively constraining the prosecution's evidence chain.",
+            "outcome": "Significant defense outcomes achieved within classified framework"
+          }
+        ]
+      },
+      {
+        "id": "economic",
+        "num": "02",
+        "title": "Economic Crimes & Corporate Criminal Defense",
+        "en": "重大经济犯罪 · 企业家刑事辩护",
+        "badge": "Insider Trading · Commercial Secrets · Financial Crime",
+        "body": "Focused defense for entrepreneurs and high-net-worth individuals facing serious economic criminal exposure: insider trading, commercial secrets, financial fraud, digital currency offenses, and tax crimes. Through precise charge dissection and evidence strategy, we build a robust criminal defense for business clients.",
+        "cases": [
+          {
+            "type": "Wang — Insider Trading Case",
+            "text": "Under intense pressure from a National Audit Office special investigation, secured a non-prosecution decision from the procuratorate, fully exonerating the client — delivering the ultimate exit from a high-risk criminal investigation.",
+            "outcome": "Non-prosecution decision; client fully exonerated"
+          },
+          {
+            "type": "Lei — Digital Currency Platform Case",
+            "text": "Digital currency exchange-related criminal prosecution. Through sustained advocacy: initial charge of illegal business operations (proposed 15 years) reduced to aiding and abetting (proposed 3 years), then to suspended sentence recommendation, ultimately resulting in exemption from criminal punishment.",
+            "outcome": "Exempt from criminal punishment (original proposed sentence: 15 years)"
+          },
+          {
+            "type": "Mou — Misappropriation of Trade Secrets",
+            "text": "Following procuratorate arrest approval, successfully applied for detention necessity review, secured bail, and drove the full case dismissal at the investigation stage — protecting client's business reputation and personal liberty.",
+            "outcome": "Full case dismissal at investigation stage"
+          },
+          {
+            "type": "Lv — Fraudulent VAT Invoice Case",
+            "text": "Through reconstructive analysis of invoice flows and fund flows, persuaded the procuratorate not to approve arrest. Case dismissed at investigation stage, effectively eliminating major criminal exposure for the business owner.",
+            "outcome": "Arrest not approved; full case dismissal at investigation stage"
+          }
+        ]
+      },
+      {
+        "id": "civil",
+        "num": "03",
         "title": "Civil & Commercial Dispute Resolution",
         "en": "民商事争议解决",
-        "body": "Wu Jie has long been engaged in civil and commercial dispute resolution, handling contract disputes, corporate governance, equity matters, and complex multi-party litigation and arbitration.",
-        "cases": []
-      },
-      {
-        "id": "capital",
-        "num": "02",
-        "title": "Capital Approval & Review Cases",
-        "en": "死刑核准/复核类案件",
-        "badge": "SPC & MoJ Designated",
-        "body": "Capital cases are the most serious in China's criminal justice system. Wu Jie is a nationally designated legal aid attorney for capital cases, with extensive experience in death penalty defense and capital review proceedings.",
+        "badge": "M&A · Arbitration · Complex Commercial Litigation",
+        "body": "Providing billion-RMB corporate M&A, complex commercial arbitration, and high-stakes commercial litigation for leading enterprises, listed companies, and high-net-worth clients. The team has been deeply involved in flagship transactions for Sunac, Lenovo Holdings, Xiamen ITG, and other tier-one corporates — with a historical transaction volume exceeding RMB 100 billion.",
         "cases": [
-          { "type": "Intentional Homicide — Capital Review", "text": "The client received a death sentence at first instance. Wu Jie intervened at the capital review stage, identified critical evidentiary defects, and successfully secured a commutation.", "outcome": "Outcome: Sentence Commuted" },
-          { "type": "Capital Review — Contested Evidence", "text": "In a capital case with significant evidentiary gaps, systematic review and targeted submissions at the review stage successfully opened a path to retrial.", "outcome": "Outcome: Remanded for Retrial" }
-        ]
-      },
-      {
-        "id": "acquittal",
-        "num": "03",
-        "title": "Acquittal · Exempt · Non-Prosecution · Dismissal",
-        "en": "无罪/免刑/不起诉/撤案",
-        "body": "Not everyone charged is guilty. Gaps in the evidence chain, procedural violations, illegally obtained confessions — any of these can be the key to dismantling a prosecution.",
-        "cases": [
-          { "type": "Grievous Bodily Harm — Disputed Facts", "text": "Core evidence in the case was seriously contradictory. Analysis of the forensic injury report and challenge to the chain of evidence resulted in a full acquittal.", "outcome": "Outcome: Acquittal" }
-        ]
-      },
-      {
-        "id": "corruption",
-        "num": "04",
-        "title": "Corruption & Official Misconduct Cases",
-        "en": "职务犯罪类案件",
-        "body": "Specialised defense representation in provincial and ministerial level corruption cases, designated investigations, bribery, and dereliction of duty.",
-        "cases": [
-          { "type": "Corruption — Bribery Charge", "text": "The client faced bribery charges at the procuratorate stage. Thorough review and targeted defense submissions resulted in a non-prosecution decision.", "outcome": "Outcome: Non-Prosecution" }
+          {
+            "type": "Sunac Group — Acquisition of LeEco Film, LeEco Entertainment & LeEco TV (Transaction Value: RMB 15 billion)",
+            "text": "Served as lead counsel for the acquirer, directing comprehensive legal due diligence, identifying complex liability structures and IP risks within the LeEco ecosystem, designing the transaction structure, and drafting all transaction documents through to a successful close.",
+            "outcome": "RMB 15 billion transaction successfully closed"
+          },
+          {
+            "type": "Lenovo Holdings — Rongke Zhidi Full Portfolio Acquisition (Transaction Value: RMB 13.788 billion)",
+            "text": "Directed legal due diligence and transaction execution across 41 projects in 20+ cities nationwide, conducting item-by-item risk mapping, designing bespoke restructuring plans, and leading negotiations on hundreds of transaction documents.",
+            "outcome": "RMB 13.788 billion transaction successfully completed"
+          },
+          {
+            "type": "Gong v. China Minsheng Bank — Asset Management Contract Dispute (Claim: RMB 180 million)",
+            "text": "Represented investor in a landmark bank mis-selling case, establishing through penetrating analysis that the bank failed to fulfil its three core suitability obligations. Court ordered the bank to pay compensation.",
+            "outcome": "Court ruled in investor's favour; bank ordered to compensate"
+          }
         ]
       },
       {
         "id": "commutation",
-        "num": "05",
+        "num": "04",
         "title": "Serious Felony Commutation & Charge Reduction",
         "en": "重罪改判/降档案件",
-        "body": "Pursuing commutation, charge reduction, or penalty mitigation through second instance appeal, capital review, or retrial petition for clients with existing serious felony convictions.",
-        "cases": []
+        "body": "Pursuing commutation, charge reduction, and penalty mitigation through second-instance defense, precise charge dissection, and retrial petitions — achieving double breakthroughs of escaping major charges and further reducing minor ones.",
+        "cases": [
+          {
+            "type": "Gao — Bid-Rigging & Bribery Case",
+            "text": "Executed precise charge dissection: bid-rigging charge resulted in a full acquittal; bribery charge received a substantially reduced sentence based on actual detention period following bail — achieving a double breakthrough of major charge acquittal and reduced penalty on the remaining count.",
+            "outcome": "Bid-rigging: acquitted. Bribery: significantly reduced"
+          },
+          {
+            "type": "Zhu — Misappropriation, Duty Embezzlement & Sham Litigation Case",
+            "text": "At the prosecution review stage, successfully excised the serious duty embezzlement charge from the indictment, materially lowering the sentencing baseline and creating maximum room for an optimal outcome.",
+            "outcome": "Serious duty embezzlement charge excised at prosecution stage"
+          },
+          {
+            "type": "Xin — Gun & Ammunition Smuggling Case",
+            "text": "Procuratorate issued a decision not to approve arrest. Court ultimately applied a suspended sentence, breaking the local historical sentencing precedent for such offenses and setting a new benchmark for leniency in equivalent serious cases.",
+            "outcome": "Suspended sentence; historical sentencing precedent broken"
+          }
+        ]
+      },
+      {
+        "id": "capital",
+        "num": "05",
+        "title": "Capital Approval & Death Penalty Review",
+        "en": "死刑核准/复核类案件",
+        "badge": "SPC & MoJ Designated Legal Aid Pool",
+        "body": "Nationally designated by both the Supreme People's Court and Ministry of Justice as a registered lawyer in the capital review legal aid pool — the only formal qualification allowing representation at the Supreme People's Court capital review stage. This is the highest-level professional designation in Chinese criminal defense.",
+        "cases": [
+          {
+            "type": "Luo (Colombian national) — Drug Trafficking, Death Penalty Review",
+            "text": "Intervened at the Supreme People's Court capital review stage. Successfully persuaded the SPC not to approve the death sentence, quashing the original verdict and remanding for retrial — preserving the life of a foreign national and setting a landmark precedent in cross-border capital cases.",
+            "outcome": "SPC refused to approve death sentence; remanded for retrial"
+          }
+        ]
       }
     ]
   },
@@ -336,13 +486,24 @@
     "successMsg": "Your enquiry has been received. Wu Jie will contact you within 1 business day.",
     "formDisclaimer": "Submitting this form does not create an attorney-client relationship. Information is for general reference only.",
     "trustStats": [
-      { "num": "SPC/MoJ", "label": "Designated Capital Defense Lawyer" },
-      { "num": "13+", "label": "Years in Practice" },
-      { "num": "1", "label": "Business Day Response" }
+      {
+        "num": "SPC/MoJ",
+        "label": "Designated Capital Defense Lawyer"
+      },
+      {
+        "num": "13+",
+        "label": "Years in Practice"
+      },
+      {
+        "num": "1",
+        "label": "Business Day Response"
+      }
     ]
   },
   "required": "Required",
-  "breadcrumb": { "home": "Home" },
+  "breadcrumb": {
+    "home": "Home"
+  },
   "photoAlt": "Attorney Wu Jie",
   "photoPending": "Professional Photo\nPending"
 }
