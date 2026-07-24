@@ -731,3 +731,101 @@ textarea.form-control { resize: vertical; min-height: 105px; }
   .article-grid, .video-grid { grid-template-columns: 1fr; }
   .pub-item { grid-template-columns: 1fr; }
 }
+
+/* ════════════════════════════════════════════════════════════
+   APPLE-STYLE SCROLL SCENES
+   ════════════════════════════════════════════════════════════ */
+
+/* Hero scroll scene — 220vh creates "animation time" via scroll */
+.hero-scene {
+  height: 220vh;
+  position: relative;
+}
+.hero-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  background: var(--navy-dark);
+}
+.hero-sticky .hero-gradient,
+.hero-sticky .hero-orb { position: absolute; }
+.hero-sticky .hero-inner {
+  position: relative; z-index: 2;
+  max-width: var(--max-w); margin: 0 auto; padding: 0 2rem; width: 100%;
+  /* initial states — JS animates these */
+}
+/* White ramp that slides up to hide hero as you scroll past it */
+.hero-exit-mask {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 10;
+  height: 120px;
+  background: linear-gradient(to top, var(--white) 0%, transparent 100%);
+  transform: translateY(100%); /* JS drives this up */
+  pointer-events: none;
+}
+
+/* Hero word units — JS splits tagline into these */
+.hw {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(28px);
+  filter: blur(4px);
+  transition: none; /* driven by JS, not CSS transition */
+  will-change: opacity, transform, filter;
+}
+
+/* Quote scroll scene */
+.quote-scene {
+  height: 160vh;
+  position: relative;
+}
+.quote-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--navy-dark);
+}
+.quote-block-inner {
+  /* Override position from parent section styles */
+  padding: 0 2rem !important;
+  background: transparent !important;
+}
+.quote-block-inner .quote-main {
+  /* Words start hidden, JS reveals by scroll */
+}
+
+/* Practice cards: driven by JS, initial state */
+.practice-card[data-sc] {
+  opacity: 0;
+  transform: translateY(80px) scale(0.92);
+  will-change: opacity, transform;
+}
+
+/* Value grid: driven by JS */
+[data-scroll-fade] {
+  opacity: 0;
+  transform: translateY(50px);
+  will-change: opacity, transform;
+}
+[data-scroll-slide-left] {
+  opacity: 0;
+  transform: translateX(-60px);
+  will-change: opacity, transform;
+}
+[data-scroll-slide-right] {
+  opacity: 0;
+  transform: translateX(60px);
+  will-change: opacity, transform;
+}
+
+/* Smooth section divider */
+.section-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+  margin: 0;
+}

@@ -46,56 +46,60 @@
   </div>
 </header>
 
-<!-- Hero -->
-<section class="hero hero-cut">
-  <div class="hero-gradient"></div>
-  <div class="hero-orb hero-orb-1"></div>
-  <div class="hero-orb hero-orb-2"></div>
-  <div class="hero-orb hero-orb-3"></div>
-  <div class="hero-inner">
-    <p class="hero-overline">
-      <span class="zh-text">法律服务 · 北京</span>
-      <span class="en-text">Legal Services · Beijing</span>
-    </p>
-    <h1 class="hero-name">
-      <span class="zh-text">武婕律师</span>
-      <span class="en-text">Wu Jie<span class="hero-name-title">Attorney at Law</span></span>
-    </h1>
-    <p class="hero-tagline">
-      <span class="zh-text">每一条生命，都值得被认真对待。</span>
-      <span class="en-text">Every life deserves to be taken seriously.</span>
-    </p>
-    <p class="hero-sub">
-      <span class="zh-text">最高人民法院 / 司法部死刑案件法律援助律师 &nbsp;·&nbsp; 执业逾十三年</span>
-      <span class="en-text">SPC &amp; MoJ Designated Capital Defense Lawyer &nbsp;·&nbsp; 13+ Years in Practice</span>
-    </p>
-    <div class="hero-actions">
-      <span class="magnetic"><a href="contact.html" class="btn btn-gold"><span class="zh-text">预约法律咨询</span><span class="en-text">Schedule a Consultation</span></a></span>
-      <span class="magnetic"><a href="about.html" class="btn btn-outline"><span class="zh-text">了解我的经历</span><span class="en-text">Learn More</span></a></span>
+<!-- Hero scroll scene — 220vh gives scroll space for animation -->
+<section class="hero-scene" id="hero-scene">
+  <div class="hero-sticky">
+    <div class="hero-gradient"></div>
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="hero-orb hero-orb-3"></div>
+    <div class="hero-inner">
+      <p class="hero-overline" id="h-overline">
+        <span class="zh-text">法律服务 · 北京</span>
+        <span class="en-text">Legal Services · Beijing</span>
+      </p>
+      <h1 class="hero-name" id="h-name">
+        <span class="zh-text">武婕律师</span>
+        <span class="en-text">Wu Jie<span class="hero-name-title">Attorney at Law</span></span>
+      </h1>
+      <!-- Tagline: JS will split into .hw word spans -->
+      <p class="hero-tagline" id="h-tagline">
+        <span class="zh-text">每一条生命，都值得被认真对待。</span>
+        <span class="en-text">Every life deserves to be taken seriously.</span>
+      </p>
+      <p class="hero-sub" id="h-sub">
+        <span class="zh-text">最高人民法院 / 司法部死刑案件法律援助律师 &nbsp;·&nbsp; 执业逾十三年</span>
+        <span class="en-text">SPC &amp; MoJ Designated Capital Defense Lawyer &nbsp;·&nbsp; 13+ Years in Practice</span>
+      </p>
+      <div class="hero-actions" id="h-actions">
+        <span class="magnetic"><a href="contact.html" class="btn btn-gold"><span class="zh-text">预约法律咨询</span><span class="en-text">Schedule a Consultation</span></a></span>
+        <span class="magnetic"><a href="about.html" class="btn btn-outline"><span class="zh-text">了解我的经历</span><span class="en-text">Learn More</span></a></span>
+      </div>
     </div>
+    <div class="hero-exit-mask"></div>
   </div>
 </section>
 
 <!-- Trust bar -->
 <div class="trust-bar">
   <div class="trust-bar-inner">
-    <div class="trust-item" data-anim data-delay="1">
+    <div class="trust-item">
       <span class="trust-num" data-target="13" data-suffix="+">13+</span>
       <span class="trust-label zh-text">年刑事辩护执业经验</span>
       <span class="trust-label en-text">Years in Criminal Defense</span>
     </div>
-    <div class="trust-item" data-anim data-delay="2">
+    <div class="trust-item">
       <span class="trust-num zh-text" style="font-size:1.1rem;line-height:1.5">最高院<br>司法部</span>
       <span class="trust-num en-text" style="font-size:1rem;line-height:1.4">SPC &amp;<br>MoJ</span>
       <span class="trust-label zh-text">指定死刑案件法律援助律师</span>
       <span class="trust-label en-text">Designated Capital Defense Lawyer</span>
     </div>
-    <div class="trust-item" data-anim data-delay="3">
+    <div class="trust-item">
       <span class="trust-num" data-target="5" data-suffix="">5</span>
       <span class="trust-label zh-text">大核心业务领域</span>
       <span class="trust-label en-text">Core Practice Areas</span>
     </div>
-    <div class="trust-item" data-anim data-delay="4">
+    <div class="trust-item">
       <span class="trust-num" data-target="500" data-suffix="+">500+</span>
       <span class="trust-label zh-text">中国政法大学授课学生</span>
       <span class="trust-label en-text">Students Taught at CUPL</span>
@@ -107,7 +111,7 @@
 <section class="section section--white">
   <div class="container">
     <div class="value-grid">
-      <div data-anim="left">
+      <div data-scroll-slide-left>
         <span class="section-label"><span class="zh-text">为什么选择武婕律师</span><span class="en-text">Why Choose Wu Jie</span></span>
         <h2>
           <span class="zh-text">刑事案件，是一个人人生中最艰难的时刻。</span>
@@ -120,7 +124,7 @@
         <p class="en-text" style="margin-bottom:1.5rem">She believes that standing up for a defendant in court is not merely a job — it is the respect every life is owed.</p>
         <a href="about.html" class="btn btn-outline-blue"><span class="zh-text">了解更多关于我</span><span class="en-text">Learn More About Me</span></a>
       </div>
-      <div class="value-aside" data-anim="right">
+      <div class="value-aside" data-scroll-slide-right>
         <h3><span class="zh-text">代表性辩护成果</span><span class="en-text">Representative Outcomes</span></h3>
         <ul>
           <li><span class="zh-text">无罪判决</span><span class="en-text">Acquittals — full not-guilty verdicts</span></li>
@@ -137,13 +141,13 @@
 <!-- Practice Areas — dark section for visual break -->
 <section class="section section--dark-cards">
   <div class="container">
-    <div style="text-align:center;margin-bottom:3rem" data-anim>
+    <div style="text-align:center;margin-bottom:3rem">
       <span class="section-label" style="display:block;text-align:center"><span class="zh-text">核心业务领域</span><span class="en-text">Core Practice Areas</span></span>
       <h2><span class="zh-text">我能为您做什么</span><span class="en-text">What I Can Do for You</span></h2>
       <div class="divider divider--center"></div>
     </div>
     <div class="practice-grid">
-      <a href="practice.html#capital" class="practice-card" data-anim data-delay="1">
+      <a href="practice.html#capital" class="practice-card" data-sc data-delay="1">
         <div class="pc-num">01</div>
         <div class="pc-badge zh-text">最高院 / 司法部指定</div>
         <div class="pc-badge en-text">SPC &amp; MoJ Designated</div>
@@ -154,7 +158,7 @@
         <div class="pc-arrow zh-text">了解详情 →</div>
         <div class="pc-arrow en-text">Learn more →</div>
       </a>
-      <a href="practice.html#felony" class="practice-card" data-anim data-delay="2">
+      <a href="practice.html#felony" class="practice-card" data-sc data-delay="2">
         <div class="pc-num">02</div>
         <div class="pc-badge zh-text">重大刑事案件</div>
         <div class="pc-badge en-text">Serious Felony</div>
@@ -165,7 +169,7 @@
         <div class="pc-arrow zh-text">了解详情 →</div>
         <div class="pc-arrow en-text">Learn more →</div>
       </a>
-      <a href="practice.html#acquittal" class="practice-card" data-anim data-delay="3">
+      <a href="practice.html#acquittal" class="practice-card" data-sc data-delay="3">
         <div class="pc-num">03</div>
         <div class="pc-badge zh-text">无罪 / 不起诉</div>
         <div class="pc-badge en-text">Acquittal / Non-Prosecution</div>
@@ -176,7 +180,7 @@
         <div class="pc-arrow zh-text">了解详情 →</div>
         <div class="pc-arrow en-text">Learn more →</div>
       </a>
-      <a href="practice.html#appeal" class="practice-card" data-anim data-delay="4">
+      <a href="practice.html#appeal" class="practice-card" data-sc data-delay="4">
         <div class="pc-num">04</div>
         <div class="pc-badge zh-text">申诉 / 再审</div>
         <div class="pc-badge en-text">Appeals &amp; Retrial</div>
@@ -187,7 +191,7 @@
         <div class="pc-arrow zh-text">了解详情 →</div>
         <div class="pc-arrow en-text">Learn more →</div>
       </a>
-      <a href="practice.html#earlystage" class="practice-card" data-anim data-delay="5">
+      <a href="practice.html#earlystage" class="practice-card" data-sc data-delay="5">
         <div class="pc-num">05</div>
         <div class="pc-badge zh-text">侦查 / 羁押阶段</div>
         <div class="pc-badge en-text">Early-Stage</div>
@@ -206,8 +210,8 @@
 <section class="section section--white">
   <div class="container">
     <div class="teaser-grid">
-      <img class="attorney-photo" data-anim="left" src="img/headshot-main.jpeg" alt="武婕律师 · Wu Jie, Criminal Defense Attorney Beijing">
-      <div class="teaser-content" data-anim="right">
+      <img class="attorney-photo" data-scroll-slide-left src="img/headshot-main.jpeg" alt="武婕律师 · Wu Jie, Criminal Defense Attorney Beijing">
+      <div class="teaser-content" data-scroll-slide-right>
         <span class="section-label"><span class="zh-text">律师简介</span><span class="en-text">Attorney Profile</span></span>
         <h2><span class="zh-text">武婕律师</span><span class="en-text">Wu Jie, Attorney at Law</span></h2>
         <div class="divider"></div>
@@ -231,8 +235,8 @@
 
 <!-- Quote -->
 <div class="quote-block">
-  <p class="quote-main zh-text" data-anim>在中国的刑事司法体系中，一个人站在法庭上面对国家的追诉，双方力量本就不对等。<em>律师的存在，是为了让这场博弈稍微公平一些。</em></p>
-  <p class="quote-main en-text" data-anim data-delay="1">In China's criminal justice system, a person stands across from the full force of a state prosecution. <em>A defense attorney is there to make that contest a little more fair.</em></p>
+  <p class="quote-main zh-text">在中国的刑事司法体系中，一个人站在法庭上面对国家的追诉，双方力量本就不对等。<em>律师的存在，是为了让这场博弈稍微公平一些。</em></p>
+  <p class="quote-main en-text">In China's criminal justice system, a person stands across from the full force of a state prosecution. <em>A defense attorney is there to make that contest a little more fair.</em></p>
   <cite class="quote-attr zh-text">—— 武婕律师</cite>
   <cite class="quote-attr en-text">—— Wu Jie</cite>
 </div>
@@ -240,7 +244,7 @@
 <!-- Latest content -->
 <section class="section section--ivory">
   <div class="container">
-    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:2.5rem;flex-wrap:wrap;gap:1rem">
+    <div data-scroll-fade style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:2.5rem;flex-wrap:wrap;gap:1rem">
       <div>
         <span class="section-label"><span class="zh-text">最新内容</span><span class="en-text">Latest Content</span></span>
         <h2><span class="zh-text">著作文章 &amp; 热点资讯</span><span class="en-text">Publications &amp; Legal News</span></h2>
@@ -251,7 +255,7 @@
       </div>
     </div>
     <div class="content-preview-grid">
-      <a href="publications.html" class="preview-card" data-anim data-delay="1">
+      <a href="publications.html" class="preview-card">
         <span class="preview-tag"><span class="zh-text">著作文章</span><span class="en-text">Publication</span></span>
         <div class="preview-title zh-text">死刑复核程序中辩护律师的作用与限制</div>
         <div class="preview-title en-text">The Role and Limits of Defense Counsel in Death Penalty Review</div>
@@ -260,7 +264,7 @@
         <div class="preview-link zh-text">阅读全文 →</div>
         <div class="preview-link en-text">Read →</div>
       </a>
-      <a href="publications.html" class="preview-card" data-anim data-delay="2">
+      <a href="publications.html" class="preview-card">
         <span class="preview-tag"><span class="zh-text">公众号文章</span><span class="en-text">WeChat Article</span></span>
         <div class="preview-title zh-text">家人被刑事拘留了，第一时间应该怎么做？</div>
         <div class="preview-title en-text">Your Family Member Was Detained — What to Do First</div>
@@ -269,7 +273,7 @@
         <div class="preview-link zh-text">阅读全文 →</div>
         <div class="preview-link en-text">Read →</div>
       </a>
-      <a href="news.html" class="preview-card" data-anim data-delay="1">
+      <a href="news.html" class="preview-card">
         <span class="preview-tag"><span class="zh-text">热点资讯 · 视频号</span><span class="en-text">News · WeChat Video</span></span>
         <div class="preview-title zh-text">以房养老骗局揭秘：老人的房子怎么没了？</div>
         <div class="preview-title en-text">The "Housing-for-Elderly" Scam Exposed</div>
@@ -278,7 +282,7 @@
         <div class="preview-link zh-text">观看视频 →</div>
         <div class="preview-link en-text">Watch →</div>
       </a>
-      <a href="news.html" class="preview-card" data-anim data-delay="2">
+      <a href="news.html" class="preview-card">
         <span class="preview-tag"><span class="zh-text">热点资讯 · 视频号</span><span class="en-text">News · WeChat Video</span></span>
         <div class="preview-title zh-text">被刑事拘留后，你有哪些权利？</div>
         <div class="preview-title en-text">Your Rights After Criminal Detention</div>
@@ -292,7 +296,7 @@
 </section>
 
 <!-- CTA -->
-<section class="cta-section section--navy" data-anim>
+<section class="cta-section section--navy">
   <h2><span class="zh-text">刑事案件的关键期往往在最初几天</span><span class="en-text">The critical window is often the first few days</span></h2>
   <p class="zh-text">越早介入，能做的越多。请不要独自承受，也不要等待。</p>
   <p class="en-text">The earlier you have counsel, the more options remain. Don't wait.</p>
