@@ -2,23 +2,23 @@
 
 /* ── Design tokens ─────────────────────────────────────────── */
 @theme {
-  --color-navy-dark:  #0C1835;
-  --color-navy:       #1A2B4A;
-  --color-navy-mid:   #1E3A6B;
-  --color-navy-light: #EEF2FB;
+  --color-navy-dark:  #070E1D;
+  --color-navy:       #0B1A30;
+  --color-navy-mid:   #162A50;
+  --color-navy-light: #E8EEF8;
 
-  --color-blue:       #3068E5;
-  --color-gold:       #B8830A;
-  --color-gold-light: #D4A020;
-  --color-gold-pale:  #FEF3C7;
+  --color-blue:       #1848C8;
+  --color-gold:       #C49A2C;
+  --color-gold-light: #DDB840;
+  --color-gold-pale:  #FBF3DC;
 
-  --color-bg:         #F7F9FC;
-  --color-border:     #DDE3EC;
-  --color-border-dk:  #C5CEDB;
+  --color-bg:         #FDFAF5;
+  --color-border:     #E2D8C8;
+  --color-border-dk:  #C8BAA0;
 
-  --color-text:       #0F172A;
-  --color-text-mid:   #2D3748;
-  --color-text-muted: #64748B;
+  --color-text:       #0F1624;
+  --color-text-mid:   #2A3254;
+  --color-text-muted: #5C6882;
 
   --font-serif: 'Noto Serif SC', 'Songti SC', Georgia, serif;
   --font-sans:  'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
