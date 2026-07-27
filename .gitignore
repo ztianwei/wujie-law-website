@@ -1,4 +1,6 @@
 .DS_Store
-.claude/
-stock photos/
-*.zip
+node_modules/
+.vercel
+.env.local
+scripts/douyin-sync/chrome-profile/
+scripts/douyin-sync/logs/

@@ -1,0 +1,5 @@
+_gen_site.py
+data/
+.vercel
+.env.local
+node_modules

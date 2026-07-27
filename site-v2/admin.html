@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>内容管理 — 武婕律师</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200;300;600;700&family=Noto+Sans+SC:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .adm { max-width: 860px; margin: 0 auto; padding: 3.5rem 1.25rem 5rem; }
+  .adm h1 { font-family: 'Noto Serif SC', serif; font-weight: 300; font-size: 1.5rem; letter-spacing: .3em; color: var(--paper); margin-bottom: 2rem; text-align: center; }
+  .adm-field { margin-bottom: 1rem; }
+  .adm-field label { display: block; font-size: .76rem; letter-spacing: .16em; color: var(--mist); margin-bottom: .4rem; }
+  .adm input[type="text"], .adm input[type="password"], .adm input[type="date"], .adm textarea, .adm select {
+    width: 100%; background: var(--ink-800); border: 1px solid var(--hairline); color: var(--paper);
+    padding: .65rem .8rem; font-size: .9rem; font-family: inherit; border-radius: 2px;
+  }
+  .adm textarea { min-height: 88px; resize: vertical; }
+  .adm input:focus, .adm textarea:focus { outline: none; border-color: var(--gold-400); }
+  .adm-btn { background: var(--wine-500); color: var(--paper); border: 0; padding: .7rem 2rem; font-size: .88rem;
+    letter-spacing: .22em; cursor: pointer; border-radius: 2px; }
+  .adm-btn:hover { background: var(--wine-400); }
+  .adm-btn[disabled] { opacity: .5; cursor: default; }
+  .adm-btn.ghost { background: none; border: 1px solid var(--hairline); color: var(--mist); letter-spacing: .1em; padding: .45rem 1rem; font-size: .8rem; }
+  .adm-btn.ghost:hover { color: var(--gold-400); border-color: var(--gold-400); }
+  .adm-msg { margin-top: .9rem; font-size: .85rem; min-height: 1.3em; }
+  .adm-msg.ok { color: var(--gold-400); }
+  .adm-msg.err { color: var(--wine-400); }
+  .adm-login { max-width: 420px; margin: 14vh auto 0; }
+  /* 板块切换 */
+  .adm-tabs { display: flex; justify-content: center; gap: 0; margin-bottom: 2.2rem; border-bottom: 1px solid var(--hairline); }
+  .adm-tabs button { background: none; border: 0; color: var(--mist); font-size: .95rem; letter-spacing: .25em;
+    padding: .8rem 2.2rem; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: inherit; }
+  .adm-tabs button.on { color: var(--paper); border-bottom-color: var(--gold-400); }
+  /* 折叠的新增表单 */
+  .adm-add { border: 1px solid var(--hairline); border-radius: 2px; margin-bottom: 2rem; }
+  .adm-add summary { cursor: pointer; padding: .9rem 1.1rem; font-size: .86rem; letter-spacing: .2em; color: var(--gold-400); list-style: none; }
+  .adm-add summary::-webkit-details-marker { display: none; }
+  .adm-add summary::before { content: '+ '; }
+  .adm-add .inner { padding: .4rem 1.1rem 1.2rem; }
+  .adm-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+  @media (max-width: 640px) { .adm-grid2 { grid-template-columns: 1fr; } }
+  .adm-preview { display: none; max-width: 150px; aspect-ratio: 3/4; object-fit: cover; border: 1px solid var(--hairline); margin-top: .5rem; }
+  /* 列表 */
+  .adm-count { font-size: .78rem; color: var(--mist); letter-spacing: .12em; margin-bottom: .8rem; }
+  .adm-item { display: flex; align-items: center; gap: .8rem; padding: .55rem 0; border-bottom: 1px solid color-mix(in srgb, var(--hairline) 50%, transparent); }
+  .adm-item .no { flex: none; width: 2.2rem; font-size: .72rem; color: var(--mist); text-align: right; }
+  .adm-item img { width: 40px; aspect-ratio: 3/4; object-fit: cover; flex: none; background: var(--ink-800); }
+  .adm-item .t { flex: 1; min-width: 0; font-size: .86rem; color: var(--paper); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .adm-item .t small { display: block; color: var(--mist); font-size: .72rem; letter-spacing: .05em; }
+  .adm-item .ops { flex: none; display: flex; gap: .35rem; }
+  .adm-item .ops button { background: none; border: 1px solid var(--hairline); color: var(--mist);
+    font-size: .72rem; padding: .26rem .55rem; cursor: pointer; border-radius: 2px; font-family: inherit; }
+  .adm-item .ops button:hover { color: var(--gold-400); border-color: var(--gold-400); }
+  .adm-item .ops button.danger:hover { color: var(--wine-400); border-color: var(--wine-400); }
+  /* 行内编辑区 */
+  .adm-edit { display: none; background: var(--ink-800); border: 1px solid var(--hairline); border-radius: 2px;
+    padding: 1rem 1.1rem 1.1rem; margin: .5rem 0 .8rem; }
+  .adm-edit.open { display: block; }
+  .adm-edit input, .adm-edit textarea { background: var(--ink-900); }
+  .adm-topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.4rem; }
+  .adm-topbar .who { font-size: .76rem; color: var(--mist); letter-spacing: .12em; }
+</style>
+</head>
+<body>
+<main class="adm">
+  <!-- 登录 -->
+  <section id="login" class="adm-login">
+    <h1>内容管理</h1>
+    <div class="adm-field">
+      <label for="pass">管理密码</label>
+      <input type="password" id="pass" autocomplete="current-password">
+    </div>
+    <button class="adm-btn" id="loginBtn">登 录</button>
+    <p class="adm-msg" id="loginMsg"></p>
+  </section>
+
+  <!-- 主界面 -->
+  <section id="app" hidden>
+    <div class="adm-topbar">
+      <h1 style="margin:0; text-align:left; font-size:1.2rem;">内容管理</h1>
+      <button class="adm-btn ghost" id="logoutBtn">退出</button>
+    </div>
+    <div class="adm-tabs">
+      <button data-tab="videos" class="on">法律视界</button>
+      <button data-tab="articles">文章观点</button>
+      <button data-tab="qa">在线问答</button>
+    </div>
+
+    <!-- 法律视界 -->
+    <div id="tab-videos">
+      <details class="adm-add" id="vAdd">
+        <summary>添加视频</summary>
+        <div class="inner">
+          <div class="adm-field">
+            <label>抖音分享文本（抖音 App「分享 → 复制链接」后整段粘贴）</label>
+            <textarea id="vShare" placeholder="例：8.88 复制打开抖音，看看【武婕律师的作品】标题…… https://v.douyin.com/xxxx/"></textarea>
+          </div>
+          <div class="adm-field">
+            <label>标题（留空则自动从分享文本解析）</label>
+            <input type="text" id="vTitle">
+          </div>
+          <div class="adm-field">
+            <label>封面图片（竖版）</label>
+            <input type="file" id="vImg" accept="image/*">
+            <img class="adm-preview" id="vPreview" alt="">
+          </div>
+          <button class="adm-btn" id="vSubmit">添 加</button>
+        </div>
+      </details>
+      <p class="adm-count" id="vCount"></p>
+      <div id="vList"></div>
+    </div>
+
+    <!-- 文章观点 -->
+    <div id="tab-articles" hidden>
+      <details class="adm-add" id="aAdd">
+        <summary>添加文章</summary>
+        <div class="inner">
+          <div class="adm-field">
+            <label>标题</label>
+            <input type="text" id="aTitle">
+          </div>
+          <div class="adm-field">
+            <label>英文标题（可选，填写后此文章才会出现在英文版页面）</label>
+            <input type="text" id="aTitleEn">
+          </div>
+          <div class="adm-grid2">
+            <div class="adm-field">
+              <label>分类（如：刑事辩护 / 数据合规）</label>
+              <input type="text" id="aTag">
+            </div>
+            <div class="adm-field">
+              <label>来源（如：公众号文章）</label>
+              <input type="text" id="aSource" value="公众号文章">
+            </div>
+          </div>
+          <div class="adm-grid2">
+            <div class="adm-field">
+              <label>日期</label>
+              <input type="date" id="aDate">
+            </div>
+            <div class="adm-field">
+              <label>文章链接</label>
+              <input type="text" id="aUrl" placeholder="https://mp.weixin.qq.com/s/…">
+            </div>
+          </div>
+          <button class="adm-btn" id="aSubmit">添 加</button>
+        </div>
+      </details>
+      <p class="adm-count" id="aCount"></p>
+      <div id="aList"></div>
+    </div>
+
+    <!-- 在线问答 -->
+    <div id="tab-qa" hidden>
+      <details class="adm-add" id="qAdd">
+        <summary>添加问答</summary>
+        <div class="inner">
+          <div class="adm-field">
+            <label>分类</label>
+            <select id="qCat">
+              <option>刑事</option>
+              <option>商事股权及投资并购</option>
+              <option>民事</option>
+              <option>建筑工程</option>
+            </select>
+          </div>
+          <div class="adm-field">
+            <label>问题</label>
+            <textarea id="qQ" style="min-height:56px"></textarea>
+          </div>
+          <div class="adm-field">
+            <label>回答</label>
+            <textarea id="qA"></textarea>
+          </div>
+          <div class="adm-field">
+            <label>英文问题（可选，问题与回答的英文都填写后才出现在英文版页面）</label>
+            <textarea id="qQEn" style="min-height:56px"></textarea>
+          </div>
+          <div class="adm-field">
+            <label>英文回答（可选）</label>
+            <textarea id="qAEn"></textarea>
+          </div>
+          <button class="adm-btn" id="qSubmit">添 加</button>
+        </div>
+      </details>
+      <p class="adm-count" id="qCount"></p>
+      <div id="qList"></div>
+    </div>
+
+    <p class="adm-msg" id="msg"></p>
+  </section>
+</main>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  let PASS = localStorage.getItem('wj-admin-pass') || '';
+  let data = { videos: [], articles: [], qa: [] };
+  const IDS = { videos: ['vList', 'vCount'], articles: ['aList', 'aCount'], qa: ['qList', 'qCount'] };
+
+  const setMsg = (t, ok) => { $('msg').textContent = t; $('msg').className = 'adm-msg ' + (ok ? 'ok' : 'err'); };
+
+  async function api(payload) {
+    const r = await fetch('/api/manage', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.assign({ pass: PASS }, payload)),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+    return d;
+  }
+
+  /* ---------- 登录 ---------- */
+  async function enter() {
+    $('login').hidden = true;
+    $('app').hidden = false;
+    await refresh('videos');
+    await refresh('articles');
+    await refresh('qa');
+  }
+  $('loginBtn').addEventListener('click', async () => {
+    PASS = $('pass').value.trim();
+    if (!PASS) return;
+    $('loginBtn').disabled = true;
+    try {
+      await api({ op: 'auth' });
+      localStorage.setItem('wj-admin-pass', PASS);
+      enter();
+    } catch (e) {
+      $('loginMsg').textContent = e.message;
+      $('loginMsg').className = 'adm-msg err';
+    } finally { $('loginBtn').disabled = false; }
+  });
+  $('pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('loginBtn').click(); });
+  $('logoutBtn').addEventListener('click', () => {
+    localStorage.removeItem('wj-admin-pass');
+    location.reload();
+  });
+
+  /* ---------- 板块切换 ---------- */
+  document.querySelectorAll('.adm-tabs button').forEach((b) => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.adm-tabs button').forEach((x) => x.classList.toggle('on', x === b));
+      ['videos', 'articles', 'qa'].forEach((t) => { $('tab-' + t).hidden = b.dataset.tab !== t; });
+    });
+  });
+
+  /* ---------- 列表渲染 ---------- */
+  async function refresh(col) {
+    const r = await fetch('/api/' + col, { cache: 'no-store' });
+    data[col] = r.ok ? await r.json() : [];
+    render(col);
+  }
+
+  function opBtn(label, fn, danger) {
+    const b = document.createElement('button');
+    b.textContent = label;
+    if (danger) b.className = 'danger';
+    b.addEventListener('click', fn);
+    return b;
+  }
+
+  async function doOp(payload, okText) {
+    try {
+      await api(payload);
+      setMsg(okText, true);
+      await refresh(payload.col);
+    } catch (e) { setMsg(e.message, false); }
+  }
+
+  function render(col) {
+    const items = data[col];
+    const listEl = $(IDS[col][0]);
+    $(IDS[col][1]).textContent = '共 ' + items.length + ' 条';
+    listEl.replaceChildren();
+    items.forEach((v, i) => {
+      const row = document.createElement('div');
+      row.className = 'adm-item';
+      const no = document.createElement('span');
+      no.className = 'no';
+      no.textContent = i + 1;
+      row.appendChild(no);
+      if (col === 'videos') {
+        const im = document.createElement('img');
+        im.src = v.cover || '';
+        im.loading = 'lazy';
+        row.appendChild(im);
+      }
+      const t = document.createElement('span');
+      t.className = 't';
+      t.textContent = (col === 'qa' ? v.q : v.title) || '（无标题）';
+      const sub = document.createElement('small');
+      sub.textContent = col === 'videos' ? (v.href || '')
+        : col === 'qa' ? [v.cat, (v.q_en && v.a_en) ? '有英文版' : ''].filter(Boolean).join(' · ')
+        : [v.tag, v.source, v.date, v.title_en ? '有英文版' : ''].filter(Boolean).join(' · ');
+      t.appendChild(sub);
+      row.appendChild(t);
+      const ops = document.createElement('span');
+      ops.className = 'ops';
+      ops.appendChild(opBtn('↑', () => doOp({ op: 'move', col, key: v.key, dir: 'up' }, '已上移')));
+      ops.appendChild(opBtn('↓', () => doOp({ op: 'move', col, key: v.key, dir: 'down' }, '已下移')));
+      ops.appendChild(opBtn('编辑', () => toggleEdit(col, v, row)));
+      ops.appendChild(opBtn('删除', () => {
+        if (confirm('删除「' + (v.title || v.key) + '」？')) doOp({ op: 'del', col, key: v.key }, '已删除');
+      }, true));
+      row.appendChild(ops);
+      listEl.appendChild(row);
+    });
+  }
+
+  /* ---------- 行内编辑 ---------- */
+  function field(label, value, multiline) {
+    const w = document.createElement('div');
+    w.className = 'adm-field';
+    const l = document.createElement('label');
+    l.textContent = label;
+    let inp;
+    if (multiline) {
+      inp = document.createElement('textarea');
+    } else {
+      inp = document.createElement('input');
+      inp.type = 'text';
+    }
+    inp.value = value || '';
+    w.append(l, inp);
+    return [w, inp];
+  }
+  function toggleEdit(col, v, row) {
+    const existing = row.nextElementSibling;
+    if (existing && existing.classList.contains('adm-edit')) { existing.remove(); return; }
+    document.querySelectorAll('.adm-edit').forEach((e) => e.remove());
+    const box = document.createElement('div');
+    box.className = 'adm-edit open';
+    const inputs = {};
+    const defs = col === 'videos'
+      ? [['title', '标题'], ['href', '跳转链接']]
+      : col === 'qa'
+      ? [['cat', '分类'], ['q', '问题', 1], ['a', '回答', 1], ['q_en', '英文问题（英文问答都填写后才出现在英文版）', 1], ['a_en', '英文回答', 1]]
+      : [['title', '标题'], ['title_en', '英文标题（填写后才出现在英文版）'], ['tag', '分类'], ['source', '来源'], ['date', '日期'], ['url', '文章链接']];
+    defs.forEach(([k, label, ml]) => {
+      const [w, inp] = field(label, v[k], ml);
+      inputs[k] = inp;
+      box.appendChild(w);
+    });
+    let newImage = '';
+    if (col === 'videos') {
+      const w = document.createElement('div');
+      w.className = 'adm-field';
+      const l = document.createElement('label');
+      l.textContent = '更换封面（可选）';
+      const f = document.createElement('input');
+      f.type = 'file';
+      f.accept = 'image/*';
+      f.addEventListener('change', () => compressImage(f.files[0], (d) => { newImage = d; }));
+      w.append(l, f);
+      box.appendChild(w);
+    }
+    const save = document.createElement('button');
+    save.className = 'adm-btn';
+    save.textContent = '保 存';
+    save.addEventListener('click', async () => {
+      const fields = {};
+      Object.keys(inputs).forEach((k) => { fields[k] = inputs[k].value; });
+      const payload = { op: 'update', col, key: v.key, fields };
+      if (newImage) { payload.image = newImage; payload.imageType = 'image/jpeg'; }
+      save.disabled = true;
+      await doOp(payload, '已保存');
+    });
+    box.appendChild(save);
+    row.after(box);
+  }
+
+  /* ---------- 图片压缩 ---------- */
+  function compressImage(file, cb) {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = () => {
+      const scale = Math.min(1, 720 / Math.max(im.width, im.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(im.width * scale);
+      c.height = Math.round(im.height * scale);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      cb(c.toDataURL('image/jpeg', 0.85));
+      URL.revokeObjectURL(url);
+    };
+    im.src = url;
+  }
+
+  /* ---------- 新增：视频 ---------- */
+  let vImage = '';
+  $('vImg').addEventListener('change', () => compressImage($('vImg').files[0], (d) => {
+    vImage = d;
+    $('vPreview').src = d;
+    $('vPreview').style.display = 'block';
+  }));
+  $('vSubmit').addEventListener('click', async () => {
+    if (!$('vShare').value.trim()) return setMsg('请粘贴抖音分享文本', false);
+    if (!vImage) return setMsg('请选择封面图片', false);
+    $('vSubmit').disabled = true;
+    setMsg('提交中……', true);
+    try {
+      await api({ op: 'add', col: 'videos', shareText: $('vShare').value, title: $('vTitle').value, image: vImage, imageType: 'image/jpeg' });
+      setMsg('已添加，页面即刻生效', true);
+      $('vShare').value = ''; $('vTitle').value = ''; $('vImg').value = '';
+      vImage = ''; $('vPreview').style.display = 'none';
+      await refresh('videos');
+    } catch (e) { setMsg(e.message, false); } finally { $('vSubmit').disabled = false; }
+  });
+
+  /* ---------- 新增：文章 ---------- */
+  $('aSubmit').addEventListener('click', async () => {
+    if (!$('aTitle').value.trim()) return setMsg('请填写文章标题', false);
+    $('aSubmit').disabled = true;
+    try {
+      await api({ op: 'add', col: 'articles', title: $('aTitle').value, title_en: $('aTitleEn').value, tag: $('aTag').value, source: $('aSource').value, date: $('aDate').value, url: $('aUrl').value });
+      setMsg('已添加，页面即刻生效', true);
+      $('aTitle').value = ''; $('aTitleEn').value = ''; $('aTag').value = ''; $('aUrl').value = ''; $('aDate').value = '';
+      await refresh('articles');
+    } catch (e) { setMsg(e.message, false); } finally { $('aSubmit').disabled = false; }
+  });
+
+  /* ---------- 新增：问答 ---------- */
+  $('qSubmit').addEventListener('click', async () => {
+    if (!$('qQ').value.trim() || !$('qA').value.trim()) return setMsg('请填写问题和回答', false);
+    $('qSubmit').disabled = true;
+    try {
+      await api({ op: 'add', col: 'qa', cat: $('qCat').value, q: $('qQ').value, a: $('qA').value, q_en: $('qQEn').value, a_en: $('qAEn').value });
+      setMsg('已添加，页面即刻生效', true);
+      ['qQ', 'qA', 'qQEn', 'qAEn'].forEach((id) => { $(id).value = ''; });
+      await refresh('qa');
+    } catch (e) { setMsg(e.message, false); } finally { $('qSubmit').disabled = false; }
+  });
+
+  /* 已存密码则自动登录 */
+  if (PASS) {
+    api({ op: 'auth' }).then(enter).catch(() => { PASS = ''; localStorage.removeItem('wj-admin-pass'); });
+  }
+})();
+</script>
+</body>
+</html>

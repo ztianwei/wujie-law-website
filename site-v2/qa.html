@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>在线问答 — 武婕律师</title>
+<meta name="description" content="在线问答 — 武婕律师">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Noto+Serif+SC:wght@200;300;600;700&family=Noto+Sans+SC:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top">
+    <nav class="top-links left" aria-label="主导航（左）">
+      <a href="index.html">首页</a>
+      <a href="about.html">个人介绍</a>
+      <a href="practice.html">业务领域</a>
+      <a href="teaching.html">教学活动</a>
+      <a href="media.html">媒体采访</a>
+    </nav>
+    <div class="top-mid"><a class="top-brand" href="index.html">
+    <span class="zh">武婕</span><span class="tag">律师</span>
+  </a></div>
+    <nav class="top-links right" aria-label="主导航（右）">
+      <a href="articles.html">文章观点</a>
+      <a href="quotes.html">武婕语录</a>
+      <a href="videos.html">法律视界</a>
+      <a href="qa.html" class="is-current">在线问答</a>
+      <a href="contact.html">联系我们</a>
+      
+    </nav>
+    <button class="top-toggle" id="navToggle" aria-label="打开菜单" aria-expanded="false">
+      <span></span><span></span>
+    </button>
+  </header>
+
+<div class="page-head">
+  <h1 class="page-title">在线问答</h1>
+  <div class="page-rule"></div>
+</div>
+
+
+<div class="container wide">
+  <div class="prose" data-reveal>
+    <p class="muted" style="color:var(--mist); font-size:.9rem;">欢迎您就遇到的法律问题进行提问。我们将对收到的重要、疑难问题尽快给到专业支持及针对性回复，部分精选问答经脱敏处理后将在本栏目公开。</p>
+    <p class="muted" style="color:var(--mist); font-size:.9rem;">以下回答仅供一般性参考，不构成法律意见，不产生委托代理关系。如需针对具体案件的法律帮助，请<a href="contact.html" style="color:var(--gold-400); border-bottom:1px solid var(--hairline);">预约正式咨询</a>。感谢您的理解与信任。</p>
+  </div>
+
+  <div class="qa-layout">
+  <div class="qa-main">
+  <div class="qa-tools" data-reveal>
+    <label class="qa-search">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input type="search" placeholder="搜索问题或回答关键词" aria-label="搜索问题或回答关键词">
+    </label>
+    <div class="qa-cats" aria-label="问答分类">
+      <button class="chip is-active" type="button" data-cat="all">全部<span class="n">9</span></button><button class="chip" type="button" data-cat="刑事">刑事<span class="n">4</span></button><button class="chip" type="button" data-cat="商事股权及投资并购">商事股权及投资并购<span class="n">2</span></button><button class="chip" type="button" data-cat="民事">民事<span class="n">2</span></button><button class="chip" type="button" data-cat="建筑工程">建筑工程<span class="n">1</span></button>
+    </div>
+  </div>
+
+  <div class="qa-list" data-reveal>
+    <details class="qa-item" data-cat="刑事" open>
+      <summary>家属被采取强制措施后，第一时间应当做什么？<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+      <p>建议尽快确认羁押场所与涉嫌罪名，并委托专业刑辩律师会见。侦查阶段的会见与阅卷安排，对后续辩护策略具有重要影响。（示例问答，正式内容待同步）</p>
+    </details>
+    <details class="qa-item" data-cat="刑事">
+      <summary>企业收到监察机关谈话通知，应如何配合与应对？<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+      <p>应依法如实配合，同时可就程序权利、材料提交范围等事项咨询专业律师，避免因理解偏差造成不利后果。（示例问答，正式内容待同步）</p>
+    </details>
+    <details class="qa-item" data-cat="刑事">
+      <summary>申请取保候审一般需要满足哪些条件？<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+      <p>可能判处管制、拘役或者独立适用附加刑，或可能判处有期徒刑以上刑罚但采取取保候审不致发生社会危险性等情形，可以申请取保候审。具体案件需结合罪名、情节与证据情况综合判断。（示例问答，正式内容待同步）</p>
+    </details>
+    <details class="qa-item" data-cat="刑事">
+      <summary>刑事案件什么时间委托律师介入最合适？<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+      <p>越早越好。侦查阶段（尤其是被采取强制措施后的黄金 37 天）是辩护介入的关键窗口，律师可及时会见、了解案情并就批捕环节提出意见。（示例问答，正式内容待同步）</p>
+    </details>
+    <details class="qa-item" data-cat="商事股权及投资并购">
+      <summary>股东未实缴出资即转让股权，受让后出资义务由谁承担？<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+      <p>一般情况下由受让股东承担继续缴纳义务；转让人未依法履行出资义务即转让股权的，可能与受让人在相应范围内承担连带责任。具体取决于转让协议约定与公司章程。（示例问答，正式内容待同步）</p>
+    </details>
+    <details class="qa-item" data-cat="商事股权及投资并购">
+      <summary>并购交易的法律尽职调查重点关注哪些风险？<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+      <p>通常包括目标公司股权结构与历史沿革、重大合同与或有债务、资产权属、劳动与社保合规、涉诉涉罚情况及税务合规等。风险识别结果直接影响交易结构与价款安排。（示例问答，正式内容待同步）</p>
+    </details>
+    <details class="qa-item" data-cat="民事">
+      <summary>民间借贷约定的利息，法律保护的上限是多少？<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+      <p>以合同成立时一年期贷款市场报价利率（LPR）四倍为上限，超出部分不受司法保护。已支付的超限利息可依法主张抵扣本金。（示例问答，正式内容待同步）</p>
+    </details>
+    <details class="qa-item" data-cat="民事">
+      <summary>婚前购买的房产，婚后增值部分离婚时如何处理？<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+      <p>一方婚前全款购买的房产及其自然增值一般属于个人财产；婚后共同还贷部分及对应增值，另一方可主张补偿。具体需结合出资、登记与还贷情况认定。（示例问答，正式内容待同步）</p>
+    </details>
+    <details class="qa-item" data-cat="建筑工程">
+      <summary>工程款被拖欠，实际施工人可以直接起诉发包人吗？<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+      <p>实际施工人可以在发包人欠付工程款范围内向其主张权利，法院会追加转包人或违法分包人为当事人查明欠付情况。（示例问答，正式内容待同步）</p>
+    </details>
+    <p class="qa-empty" hidden>没有找到匹配的问答，换个关键词试试。</p>
+    <div class="qa-sentinel" aria-hidden="true"></div>
+  </div>
+  </div>
+
+  <aside class="qa-side" data-reveal>
+  <form class="form">
+    <p style="text-align:center; font-family:var(--serif); font-weight:600; letter-spacing:.2em; margin-bottom:.4rem;">我要提问</p>
+    <div class="form-row">
+      <label><span>称呼</span><input type="text" name="name" placeholder="您的称呼"></label>
+      <label><span>联系方式</span><input type="text" name="contact" placeholder="电话或邮箱（便于回复）"></label>
+    </div>
+    <label><span>您的问题</span><textarea name="question" rows="8" placeholder="请描述您遇到的法律问题"></textarea></label>
+    <button class="btn btn-wine" type="submit">提交问题 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <p class="form-hint" hidden>已收到您的提问，重要疑难问题我们将尽快回复。</p>
+  </form>
+  </aside>
+  </div>
+</div>
+
+
+<footer class="footer">
+  <p class="footer-name">武婕</p>
+  <p class="footer-meta">电话 010-8391 3636 · 北京市西城区宣武门外大街10号庄胜广场中央办公楼北翼16层<br>© 2026 武婕律师 · 北京市鑫诺律师事务所 · 京ICP备案号待补充 · 京公网安备案号待补充</p>
+  <p class="footer-lang"><a href="en/qa.html">EN</a></p>
+</footer>
+
+<a class="btn btn-wine float-cta" href="contact.html">
+  预约法律咨询
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+</a>
+
+<div class="menu-overlay" id="menuOverlay" aria-hidden="true">
+  <nav class="menu-list" aria-label="全屏菜单">
+    <a href="index.html">首页</a>
+    <a href="about.html">个人介绍</a>
+    <a href="practice.html">业务领域</a>
+    <a href="teaching.html">教学活动</a>
+    <a href="media.html">媒体采访</a>
+    <a href="articles.html">文章观点</a>
+    <a href="quotes.html">武婕语录</a>
+    <a href="videos.html">法律视界</a>
+    <a href="qa.html" class="is-current">在线问答</a>
+    <a href="contact.html">联系我们</a>
+    <a class="lang" href="en/qa.html">English</a>
+  </nav>
+</div>
+
+<script src="main.js"></script>
+<script src="palette-tuner.js" defer></script>
+</body>
+</html>
