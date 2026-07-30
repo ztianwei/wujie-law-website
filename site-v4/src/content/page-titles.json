@@ -1,0 +1,38 @@
+{
+ "about": {
+  "zh": "个人介绍",
+  "en": "Profile"
+ },
+ "practice": {
+  "zh": "业务领域",
+  "en": "Practice Areas"
+ },
+ "teaching": {
+  "zh": "教学活动",
+  "en": "Teaching"
+ },
+ "media": {
+  "zh": "媒体采访",
+  "en": "In the Media"
+ },
+ "articles": {
+  "zh": "文章观点",
+  "en": "Insights"
+ },
+ "quotes": {
+  "zh": "武婕语录",
+  "en": "Quotes"
+ },
+ "videos": {
+  "zh": "法律视界",
+  "en": "Video"
+ },
+ "qa": {
+  "zh": "在线问答",
+  "en": "Q&amp;A"
+ },
+ "contact": {
+  "zh": "联系我们",
+  "en": "Contact"
+ }
+}

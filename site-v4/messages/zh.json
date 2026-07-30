@@ -1,0 +1,41 @@
+{
+  "meta": {
+    "titleSuffix": "武婕律师",
+    "homeTitle": "武婕律师 — 刑事辩护 · 民商事争议解决 · 数据合规 | 北京",
+    "homeDesc": "武婕律师，北京市鑫诺律师事务所高级合伙人，专注重大职务犯罪、经济犯罪及死刑复核案件刑事辩护。《人民日报》两次专访报道。"
+  },
+  "brand": {
+    "name": "武婕",
+    "tag": "律师"
+  },
+  "nav": {
+    "home": "首页",
+    "about": "个人介绍",
+    "practice": "主要业绩",
+    "teaching": "教学活动",
+    "media": "采访集锦",
+    "articles": "文章观点",
+    "quotes": "武婕语录",
+    "videos": "法律视界",
+    "qa": "在线问答",
+    "contact": "联系我们"
+  },
+  "common": {
+    "cta": "预约法律咨询",
+    "langLabel": "EN",
+    "menuLangLabel": "English",
+    "footerMeta": "电话 010-8391 3636 · 北京市西城区宣武门外大街10号庄胜广场中央办公楼北翼16层<br>© 2026 武婕律师 · 北京市鑫诺律师事务所 · 京ICP备案号待补充 · 京公网安备案号待补充",
+    "menuAria": "全屏菜单",
+    "navAriaL": "主导航（左）",
+    "navAriaR": "主导航（右）",
+    "toggleAria": "打开菜单"
+  },
+  "home": {
+    "nameChars": "<span class=\"char\">武</span><span class=\"char\">婕</span><span class=\"home-name-tag anim d1\">律师</span>",
+    "nameAria": "武婕律师",
+    "sub": "<span>刑事辩护</span> · <span>非诉及资本市场</span> · <span>民商事争议解决</span> · <span>数据合规及其他</span>",
+    "motto": "不带评判地观察，是最高形式的智慧",
+    "footLeft": "北京市鑫诺律师事务所 · 高级合伙人",
+    "altPortrait": "武婕律师肖像"
+  }
+}

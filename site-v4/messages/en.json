@@ -1,0 +1,41 @@
+{
+  "meta": {
+    "titleSuffix": "Wu Jie, Attorney-at-Law",
+    "homeTitle": "Wu Jie — Criminal Defense & Dispute Resolution | Beijing",
+    "homeDesc": "Wu Jie, Senior Partner at Beijing Xinnuo Law Firm, focuses on major duty-related crime, economic crime and death penalty review defense. Profiled twice by People's Daily."
+  },
+  "brand": {
+    "name": "WU JIE",
+    "tag": "Lawyer"
+  },
+  "nav": {
+    "home": "Home",
+    "about": "Profile",
+    "practice": "Practice",
+    "teaching": "Teaching",
+    "media": "Media",
+    "articles": "Insights",
+    "quotes": "Quotes",
+    "videos": "Video",
+    "qa": "Q&A",
+    "contact": "Contact"
+  },
+  "common": {
+    "cta": "Book a Consultation",
+    "langLabel": "中文",
+    "menuLangLabel": "中文",
+    "footerMeta": "Tel 010-8391 3636 · 16F, North Wing, Central Office Tower, Zhuangsheng Plaza, No.10 Xuanwumen Outer Street, Xicheng District, Beijing<br>© 2026 Wu Jie · Beijing Xinnuo Law Firm · ICP filing no. pending · Beijing MPS filing no. pending",
+    "menuAria": "Menu",
+    "navAriaL": "Primary navigation (left)",
+    "navAriaR": "Primary navigation (right)",
+    "toggleAria": "Open menu"
+  },
+  "home": {
+    "nameChars": "<span class=\"char\">WU</span>&nbsp;<span class=\"char\">JIE</span>",
+    "nameAria": "Wu Jie, Attorney-at-Law",
+    "sub": "Criminal Defense · Non-litigation & Capital Markets · Dispute Resolution · Data Compliance",
+    "motto": "To observe without judging is the highest form of wisdom.",
+    "footLeft": "Senior Partner, Beijing Xinnuo Law Firm",
+    "altPortrait": "Portrait of Wu Jie"
+  }
+}
