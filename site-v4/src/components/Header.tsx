@@ -6,6 +6,10 @@
 import { useState, useEffect } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
+import { routing } from '@/i18n/routing';
+
+/* 语言名用各自的语言写——切换器给的是「你要去哪」，读者未必懂当前语言 */
+const LOCALE_LABEL: Record<string, string> = { zh: '中文', en: 'EN', ja: '日本語' };
 
 const ROUTES = [
   { key: 'home', href: '/' },
@@ -25,7 +29,7 @@ export default function Header({ variant }: { variant: 'home' | 'page' }) {
   const locale = useLocale();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const otherLocale = locale === 'zh' ? 'en' : 'zh';
+  const otherLocales = routing.locales.filter((l) => l !== locale);
 
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
@@ -58,11 +62,11 @@ export default function Header({ variant }: { variant: 'home' | 'page' }) {
         )}
         <nav className="top-links right" aria-label={t('common.navAriaR')}>
           {ROUTES.slice(5).map(navLink)}
-          {variant === 'home' && (
-            <Link className="lang" href={pathname} locale={otherLocale}>
-              {t('common.langLabel')}
+          {variant === 'home' && otherLocales.map((l) => (
+            <Link key={l} className="lang" href={pathname} locale={l}>
+              {LOCALE_LABEL[l]}
             </Link>
-          )}
+          ))}
         </nav>
         <button
           className={`top-toggle${open ? ' is-open' : ''}`}
@@ -88,15 +92,18 @@ export default function Header({ variant }: { variant: 'home' | 'page' }) {
               {t(`nav.${r.key}`)}
             </Link>
           ))}
-          <Link
-            className="lang"
-            href={pathname}
-            locale={otherLocale}
-            style={{ '--i': ROUTES.length } as React.CSSProperties}
-            onClick={() => setOpen(false)}
-          >
-            {t('common.menuLangLabel')}
-          </Link>
+          {otherLocales.map((l, i) => (
+            <Link
+              key={l}
+              className="lang"
+              href={pathname}
+              locale={l}
+              style={{ '--i': ROUTES.length + i } as React.CSSProperties}
+              onClick={() => setOpen(false)}
+            >
+              {LOCALE_LABEL[l]}
+            </Link>
+          ))}
         </nav>
       </div>
     </>

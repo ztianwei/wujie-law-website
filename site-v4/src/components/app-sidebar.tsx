@@ -2,9 +2,10 @@
 
 /* 官方 sidebar-07 AppSidebar 改编：品牌头 + 三板块导航 + 管理员菜单 */
 import * as React from 'react';
-import { Scale, Video, FileText, MessageCircleQuestion, Inbox, Briefcase, Newspaper, Quote } from 'lucide-react';
+import { Scale, Video, FileText, MessageCircleQuestion, Inbox, Briefcase, Newspaper, Quote, UserRound, House, Users} from 'lucide-react';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
+import type { AdminUser } from '@/lib/admin';
 import {
   Sidebar,
   SidebarContent,
@@ -16,12 +17,14 @@ import {
   SidebarRail,
 } from '@/components/ui/sidebar';
 
-export type Section = 'videos' | 'articles' | 'qa' | 'cases' | 'media' | 'quotes' | 'questions' | 'consults';
+export type Section = 'home' | 'sections' | 'videos' | 'articles' | 'qa' | 'cases' | 'media' | 'quotes' | 'questions' | 'consults' | 'users';
 
 export const DEFAULT_SECTION: Section = 'cases';
 
 /* 面包屑路径（二级板块含父级名） */
 export const SECTION_PATH: Record<Section, string[]> = {
+  home: ['首页'],
+  sections: ['业务范围'],
   cases: ['主要业绩'],
   media: ['采访集锦'],
   articles: ['文章观点'],
@@ -30,6 +33,7 @@ export const SECTION_PATH: Record<Section, string[]> = {
   questions: ['在线问答', '用户提问'],
   qa: ['在线问答', '问题解答'],
   consults: ['咨询预约'],
+  users: ['账号管理'],
 };
 
 /* 顺序与前台 Header 导航一致；在线问答为二级结构（用户提问/问题解答），收件箱垫底 */
@@ -38,6 +42,8 @@ type NavDef =
   | { label: string; icon: React.ReactNode; children: { key: Section; label: string }[] };
 
 const NAV: NavDef[] = [
+  { key: 'home', label: '首页', icon: <House /> },
+  { key: 'sections', label: '业务范围', icon: <UserRound /> },
   { key: 'cases', label: '主要业绩', icon: <Briefcase /> },
   { key: 'media', label: '采访集锦', icon: <Newspaper /> },
   { key: 'articles', label: '文章观点', icon: <FileText /> },
@@ -52,15 +58,19 @@ const NAV: NavDef[] = [
     ],
   },
   { key: 'consults', label: '咨询预约', icon: <Inbox /> },
+  /* 账号管理与内容板块无关，放在末尾 */
+  { key: 'users', label: '账号管理', icon: <Users /> },
 ];
 
 export function AppSidebar({
   active,
   onSectionChange,
+  user,
   ...props
 }: React.ComponentProps<typeof Sidebar> & {
   active: Section;
   onSectionChange: (s: Section) => void;
+  user?: AdminUser | null;
 }) {
   return (
     <Sidebar collapsible="icon" {...props}>
@@ -102,7 +112,7 @@ export function AppSidebar({
         />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser />
+        <NavUser user={user} />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

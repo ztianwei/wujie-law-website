@@ -2,6 +2,29 @@
  * 在每次路由变更后由 <Effects/> 调用；返回清理函数移除全局监听。
  * 移动端菜单由 React Header 组件自行管理，不在此处理。 */
 
+/* 三语支持：中文用无后缀字段，其余语言用 xxx_<lang> 后缀（title_en / title_ja）。 */
+type Lang = 'zh' | 'en' | 'ja';
+
+function pageLang(): Lang {
+  const l = document.documentElement.lang || 'zh';
+  return l.startsWith('ja') ? 'ja' : l.startsWith('en') ? 'en' : 'zh';
+}
+
+/* 取条目的本地化字段；该语言未填则返回空串，由调用方决定是否回落 */
+function tr(v: Record<string, unknown>, key: string, lang: Lang): string {
+  return String((lang === 'zh' ? v[key] : v[`${key}_${lang}`]) ?? '');
+}
+
+/* 界面文案三选一 */
+function pick<T>(lang: Lang, zh: T, en: T, ja: T): T {
+  return lang === 'ja' ? ja : lang === 'en' ? en : zh;
+}
+
+/* 非中文版只显示已翻译的条目（缺译的条目直接不出现，避免中日/中英混排） */
+function translated<T extends Record<string, unknown>>(all: T[], lang: Lang, ...keys: string[]) {
+  return lang === 'zh' ? all : all.filter((v) => keys.every((k) => tr(v, k, lang)));
+}
+
 export function initSiteEffects(): () => void {
   const cleanups: Array<() => void> = [];
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -69,48 +92,93 @@ export function initSiteEffects(): () => void {
     });
   };
 
+  /* 索引签名让 tr() 能按 `${key}_${lang}` 取到各语言字段 */
   type CaseItem = {
-    cat?: string; sub?: string; cat_en?: string; sub_en?: string;
-    name?: string; result?: string; name_en?: string; result_en?: string; personal?: boolean;
+    cat?: string; sub?: string; name?: string; result?: string; personal?: boolean;
+    [k: string]: unknown;
   };
 
-  /* 主要业绩：中英同构——全部案例按预置分类顺序单列展示，徽章显示分类名。
-     英文版仅显示填了英文名称的案例，名称/结果/分类均用英文字段。 */
+  /* 主要业绩：中英同构——按一级分类分区（左对齐大标题），区内按二级分类分组
+     （居中小标题，无二级分类的条目排在该分类最后、不出小标题），条目不带徽章。
+     排序优先按预置分类顺序，其次按预置二级分类顺序，组内保持后台排序。
+     非中文版仅显示已翻译的案例，名称/结果/分类取对应语言字段。 */
   const caseWallEl = document.querySelector<HTMLElement>('.case-wall');
   if (caseWallEl) {
-    const isEnCases = document.documentElement.lang === 'en';
+    const langCases = pageLang();
     fetch('/api/cases', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((all: CaseItem[]) => {
         if (!Array.isArray(all) || !all.length) return;
-        const pool = isEnCases ? all.filter((v) => v.name_en) : all;
+        const pool = translated(all, langCases, 'name');
         if (!pool.length) return;
         document.querySelector('.case-tabs')?.remove();
         const CASE_PRESET = ['刑事辩护', '非诉及资本市场', '民商事争议解决', '数据合规及其他'];
-        const sorted = [...pool].sort((a, b) => {
-          const ia = CASE_PRESET.indexOf(a.cat || '');
-          const ib = CASE_PRESET.indexOf(b.cat || '');
-          return (ia < 0 ? CASE_PRESET.length : ia) - (ib < 0 ? CASE_PRESET.length : ib);
+        const SUB_PRESET: Record<string, string[]> = {
+          刑事辩护: ['职务犯罪类（省部级、厅局级要案、专案）', '最高院死刑核准/复核类', '经济犯罪类', '其他'],
+        };
+        const catIdx = (v: CaseItem) => {
+          const i = CASE_PRESET.indexOf(v.cat || '');
+          return i < 0 ? CASE_PRESET.length : i;
+        };
+        const subIdx = (v: CaseItem) => {
+          if (!v.sub) return Number.MAX_SAFE_INTEGER;
+          const subs = SUB_PRESET[v.cat || ''] || [];
+          const i = subs.indexOf(v.sub);
+          return i < 0 ? subs.length : i;
+        };
+        const frag = document.createDocumentFragment();
+        /* 按分类稳定分区（分类内保持后台顺序），再按二级分类分组 */
+        const cats: { cat: string; items: CaseItem[] }[] = [];
+        [...pool]
+          .sort((a, b) => catIdx(a) - catIdx(b))
+          .forEach((v) => {
+            const cat = (tr(v, 'cat', langCases)) || '';
+            const last = cats[cats.length - 1];
+            if (last && last.cat === cat) last.items.push(v);
+            else cats.push({ cat, items: [v] });
+          });
+        cats.forEach(({ cat, items }) => {
+          if (cat) {
+            const h2 = document.createElement('h2');
+            h2.className = 'case-cat-title';
+            h2.textContent = cat;
+            frag.appendChild(h2);
+          }
+          const subs: { sub: string; items: CaseItem[] }[] = [];
+          [...items]
+            .sort((a, b) => subIdx(a) - subIdx(b))
+            .forEach((v) => {
+              const sub = (tr(v, 'sub', langCases)) || '';
+              const last = subs[subs.length - 1];
+              if (last && last.sub === sub) last.items.push(v);
+              else subs.push({ sub, items: [v] });
+            });
+          subs.forEach((grp) => {
+            if (grp.sub) {
+              const h3 = document.createElement('h3');
+              h3.className = 'case-group-sub';
+              h3.textContent = grp.sub;
+              frag.appendChild(h3);
+            }
+            const g = document.createElement('div');
+            g.className = 'case-group';
+            grp.items.forEach((v) => {
+              const art = document.createElement('article');
+              art.className = 'case-item';
+              const head = document.createElement('div');
+              head.className = 'case-head';
+              const h = document.createElement('h3');
+              h.textContent = (tr(v, 'name', langCases)) || '';
+              head.append(h);
+              const p = document.createElement('p');
+              p.textContent = (tr(v, 'result', langCases)) || '';
+              art.append(head, p);
+              g.appendChild(art);
+            });
+            frag.appendChild(g);
+          });
         });
-        const g = document.createElement('div');
-        g.className = 'case-group';
-        sorted.forEach((v) => {
-          const art = document.createElement('article');
-          art.className = 'case-item';
-          const head = document.createElement('div');
-          head.className = 'case-head';
-          const h = document.createElement('h3');
-          h.textContent = (isEnCases ? v.name_en : v.name) || '';
-          const badge = document.createElement('span');
-          badge.className = 'case-badge is-personal';
-          badge.textContent = (isEnCases ? v.cat_en : v.cat) || '';
-          head.append(h, badge);
-          const p = document.createElement('p');
-          p.textContent = (isEnCases ? v.result_en : v.result) || '';
-          art.append(head, p);
-          g.appendChild(art);
-        });
-        caseWallEl.replaceChildren(g);
+        caseWallEl.replaceChildren(frag);
       })
       .catch(() => {})
       .then(bindCaseTabs);
@@ -120,11 +188,11 @@ export function initSiteEffects(): () => void {
 
   /* 采访集锦：主题为独立实体（/api/mediathemes，顺序即分组顺序），
      条目按 theme(=主题 key) 归组渲染：主题标题 + 主题简介 + 报道条目。
-     英文版仅显示有英文名的主题与有英文标题+描述的条目。 */
+     非中文版仅显示已翻译的主题与条目。 */
   const mediaItemEl = document.querySelector<HTMLElement>('.media-item');
   const mediaRoot = mediaItemEl?.closest<HTMLElement>('.prose');
   if (mediaRoot) {
-    const isEnMedia = document.documentElement.lang === 'en';
+    const langMedia = pageLang();
     Promise.all([
       fetch('/api/media', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject())),
       fetch('/api/mediathemes', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : [])),
@@ -132,7 +200,7 @@ export function initSiteEffects(): () => void {
       .then(([all, themesRaw]) => {
         if (!Array.isArray(all) || !all.length) return;
         const themes: Array<Record<string, string>> = Array.isArray(themesRaw) ? themesRaw : [];
-        const items = isEnMedia ? all.filter((v) => v.title_en && v.desc_en) : all;
+        const items = translated(all, langMedia, 'title', 'desc');
         if (!items.length) return;
 
         const buildItem = (v: Record<string, string>) => {
@@ -140,7 +208,7 @@ export function initSiteEffects(): () => void {
           item.className = 'media-item';
           const y = document.createElement('span');
           y.className = 'year';
-          y.textContent = isEnMedia ? (v.year_en || v.year || '') : (v.year || '');
+          y.textContent = tr(v, 'year', langMedia) || v.year || '';
           const body = document.createElement('div');
           const h = document.createElement('h3');
           if (v.url) {
@@ -150,13 +218,13 @@ export function initSiteEffects(): () => void {
             a.target = '_blank';
             a.rel = 'noopener';
             a.className = 'text-link';
-            a.textContent = isEnMedia ? v.title_en : v.title;
+            a.textContent = tr(v, 'title', langMedia);
             h.appendChild(a);
           } else {
-            h.textContent = isEnMedia ? v.title_en : v.title;
+            h.textContent = tr(v, 'title', langMedia);
           }
           const p = document.createElement('p');
-          p.textContent = isEnMedia ? v.desc_en : v.desc;
+          p.textContent = tr(v, 'desc', langMedia);
           body.append(h, p);
           if (v.img) {
             const fig = document.createElement('figure');
@@ -164,10 +232,10 @@ export function initSiteEffects(): () => void {
             const im = document.createElement('img');
             im.src = v.img;
             im.loading = 'lazy';
-            im.alt = (isEnMedia ? v.title_en : v.title) || '';
+            im.alt = (tr(v, 'title', langMedia)) || '';
             fig.appendChild(im);
             /* 图注暂只有中文，英文版不显示以避免中英混排 */
-            if (!isEnMedia && v.caption) {
+            if (!langMedia && v.caption) {
               const fc = document.createElement('figcaption');
               fc.textContent = v.caption;
               fig.appendChild(fc);
@@ -200,11 +268,11 @@ export function initSiteEffects(): () => void {
         const grouped = new Set<string>();
         themes.forEach((t) => {
           /* 英文版：主题必须有英文名才显示该组 */
-          const title = isEnMedia ? (t.name_en || '') : (t.name || '');
-          if (isEnMedia && !title) return;
+          const title = tr(t, 'name', langMedia);
+          if (langMedia && !title) return;
           const grp = items.filter((v) => v.theme === t.key);
           if (grp.length) grouped.add(t.key);
-          appendGroup(title, (isEnMedia ? t.intro_en : t.intro) || '', grp);
+          appendGroup(title, (tr(t, 'intro', langMedia)) || '', grp);
         });
         /* 无主题或主题不存在/未翻译的条目：不出标题排在最后 */
         appendGroup('', '', items.filter((v) => !grouped.has(v.theme || '')));
@@ -231,7 +299,7 @@ export function initSiteEffects(): () => void {
      中文版分「专业内容 / 律师感悟」两个板块切换；英文版只显示有英文标题的视频，不分板块。 */
   const videoWall = document.querySelector<HTMLElement>('.video-wall');
   if (videoWall) {
-    const isEn = document.documentElement.lang === 'en';
+    const lang = pageLang();
     fetch('/api/videos', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((all) => {
@@ -260,17 +328,17 @@ export function initSiteEffects(): () => void {
             /* 相对路径统一为根路径，避免 /en/ 下解析错位 */
             img.src = /^(https?:)?\//.test(cover) || !cover ? cover : '/' + cover;
             img.loading = 'lazy';
-            card.querySelector('.video-title')!.textContent = (isEn ? v.title_en : v.title) || '';
+            card.querySelector('.video-title')!.textContent = (tr(v, 'title', lang)) || '';
             frag.appendChild(card);
           });
           videoWall.replaceChildren(frag);
         };
 
-        /* 中英文同板块定义切换 chips；英文版仅统计有英文标题的视频，板块名用英文 */
-        const pool = isEn ? all.filter((v) => v.title_en) : all;
+        /* 各语言同板块定义切换 chips；非中文版仅统计已翻译的视频，板块名用对应语言 */
+        const pool = translated(all, lang, 'title');
         if (!pool.length) return;
         const SECTIONS = ['专业内容', '律师感悟'];
-        const LABELS = isEn ? ['Professional Content', "Lawyer's Reflections"] : SECTIONS;
+        const LABELS = pick(lang, SECTIONS, ['Professional Content', "Lawyer's Reflections"], ['専門コンテンツ', '弁護士の所感']);
         const secOf = (v: { section?: string }) => v.section || '专业内容';
         /* 只保留有内容的板块；不足两个板块时不显示 chips */
         ensureSentinel();
@@ -312,17 +380,17 @@ export function initSiteEffects(): () => void {
   /* 文章观点：从 API 渲染；英文版只显示有英文标题的 */
   const articleList = document.querySelector<HTMLElement>('.article-list');
   if (articleList) {
-    const isEn = document.documentElement.lang === 'en';
+    const lang = pageLang();
     fetch('/api/articles', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((all) => {
         if (!Array.isArray(all)) return;
-        const items = isEn ? all.filter((a) => a.title_en) : all;
+        const items = translated(all, lang, 'title');
         const frag = document.createDocumentFragment();
         if (!items.length) {
           const p = document.createElement('p');
           p.className = 'article-empty';
-          p.textContent = isEn ? 'Articles will be synced here.' : '文章整理同步中，敬请期待。';
+          p.textContent = pick(lang, '文章整理同步中，敬请期待。', 'Articles will be synced here.', '記事は順次公開予定です。');
           frag.appendChild(p);
         }
         items.forEach((a) => {
@@ -335,9 +403,9 @@ export function initSiteEffects(): () => void {
             s.textContent = text;
             return s;
           };
-          row.appendChild(mk('tag', isEn ? (a.tag_en || '') : (a.tag || '')));
-          row.appendChild(mk('t', isEn ? a.title_en : (a.title || '')));
-          row.appendChild(mk('d', isEn ? (a.date || '') : [a.source, a.date].filter(Boolean).join(' · ')));
+          row.appendChild(mk('tag', tr(a, 'tag', lang)));
+          row.appendChild(mk('t', tr(a, 'title', lang)));
+          row.appendChild(mk('d', lang === 'zh' ? [a.source, a.date].filter(Boolean).join(' · ') : (a.date || '')));
           frag.appendChild(row);
         });
         articleList.replaceChildren(frag);
@@ -413,17 +481,17 @@ export function initSiteEffects(): () => void {
   }
 
   if (qaListEl) {
-    const isEn = document.documentElement.lang === 'en';
+    const lang = pageLang();
     fetch('/api/qa', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((all) => {
         if (!Array.isArray(all) || !all.length) return;
-        const items = isEn ? all.filter((v) => v.q_en && v.a_en) : all;
+        const items = translated(all, lang, 'q', 'a');
         const tpl = qaListEl.querySelector<HTMLDetailsElement>('.qa-item');
         if (!tpl) return;
         qaListEl.querySelectorAll('.qa-item').forEach((el) => el.remove());
         const anchor = qaListEl.querySelector('.qa-empty');
-        const catOf = (v: { cat?: string; cat_en?: string }) => (isEn ? v.cat_en : v.cat) || '';
+        const catOf = (v: Record<string, unknown>) => tr(v, 'cat', lang);
         items.forEach((v, i) => {
           const d = tpl.cloneNode(true) as HTMLDetailsElement;
           d.dataset.cat = catOf(v);
@@ -431,20 +499,21 @@ export function initSiteEffects(): () => void {
           d.hidden = false;
           const summary = d.querySelector('summary')!;
           const svg = summary.querySelector('svg');
-          summary.textContent = isEn ? v.q_en : v.q;
+          summary.textContent = tr(v, 'q', lang);
           if (svg) summary.appendChild(svg);
-          d.querySelector('p')!.textContent = isEn ? v.a_en : v.a;
+          d.querySelector('p')!.textContent = tr(v, 'a', lang);
           qaListEl.insertBefore(d, anchor);
         });
         /* 分类 chips 按数据动态重建：后台新建/翻译的分类自动获得筛选入口。
-           英文版用 cat_en，未填英文分类名的条目仅归入 All。 */
+           非中文版用 cat_<lang>，未填该语言分类名的条目仅归入 All。 */
         const catsBox = document.querySelector<HTMLElement>('.qa-cats');
         if (catsBox) {
           const allChip = catsBox.querySelector<HTMLElement>('.chip[data-cat="all"]');
           /* 分类 chips 按预置顺序排列（新自定义分类排在末尾，无条目的预置分类不显示） */
-          const PRESET = isEn
-            ? ['Criminal', 'Civil & Commercial', 'Non-litigation & Capital Markets', 'Construction', 'Others']
-            : ['刑事', '民商事', '非诉及资本市场', '建筑工程', '其他'];
+          const PRESET = pick(lang,
+            ['刑事', '民商事', '非诉及资本市场', '建筑工程', '其他'],
+            ['Criminal', 'Civil & Commercial', 'Non-litigation & Capital Markets', 'Construction', 'Others'],
+            ['刑事', '民商事', '非訟・資本市場', '建設工事', 'その他']);
           const cats = Array.from(new Set(items.map(catOf).filter(Boolean)));
           cats.sort((a, b) => {
             const ia = PRESET.indexOf(a);
@@ -466,7 +535,7 @@ export function initSiteEffects(): () => void {
           const frag2 = document.createDocumentFragment();
           frag2.appendChild(mkChip(
             'all',
-            (allChip?.firstChild?.textContent || (isEn ? 'All' : '全部')).trim(),
+            (allChip?.firstChild?.textContent || pick(lang, '全部', 'All', 'すべて')).trim(),
             items.length,
             true,
           ));
@@ -484,16 +553,16 @@ export function initSiteEffects(): () => void {
      英文版仅显示主题与内容都有英文的条目，来源为空则不显示出处行） */
   const quotesBox = document.querySelector<HTMLElement>('.prose.quotes');
   if (quotesBox) {
-    const isEnQ = document.documentElement.lang === 'en';
+    const langQ = pageLang();
     fetch('/api/quotes', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((all) => {
         if (!Array.isArray(all) || !all.length) return;
-        const items = isEnQ ? all.filter((v) => v.cat_en && v.text_en) : all;
+        const items = translated(all, langQ, 'cat', 'text');
         if (!items.length) return;
         const intro = quotesBox.firstElementChild;
         const frag = document.createDocumentFragment();
-        const catOf = (v: { cat?: string; cat_en?: string }) => (isEnQ ? v.cat_en : v.cat) || '';
+        const catOf = (v: Record<string, unknown>) => tr(v, 'cat', langQ);
         const cats: string[] = [];
         items.forEach((v) => { const c = catOf(v); if (c && !cats.includes(c)) cats.push(c); });
         cats.forEach((c) => {
@@ -504,9 +573,9 @@ export function initSiteEffects(): () => void {
             const fig = document.createElement('figure');
             fig.className = 'quote-item';
             const bq = document.createElement('blockquote');
-            bq.textContent = isEnQ ? v.text_en : v.text;
+            bq.textContent = tr(v, 'text', langQ);
             fig.appendChild(bq);
-            const src = isEnQ ? v.source_en : v.source;
+            const src = tr(v, 'source', langQ);
             if (src) {
               const fc = document.createElement('figcaption');
               fc.textContent = src;
@@ -528,7 +597,7 @@ export function initSiteEffects(): () => void {
       const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
       const fd = new FormData(form);
       const isQuestion = fd.has('question');
-      const isEn = document.documentElement.lang === 'en';
+      const lang = pageLang();
       const payload = isQuestion
         ? {
             type: 'question',
@@ -565,8 +634,8 @@ export function initSiteEffects(): () => void {
           again.className = 'btn btn-ghost form-again';
           again.style.justifySelf = 'center';
           again.textContent = isQuestion
-            ? (isEn ? 'Ask another question' : '再次提问')
-            : (isEn ? 'Book another consultation' : '再次预约');
+            ? pick(lang, '再次提问', 'Ask another question', 'もう一度質問する')
+            : pick(lang, '再次预约', 'Book another consultation', '再度予約する');
           again.addEventListener('click', () => {
             form.reset();
             fields.forEach((el) => { el.hidden = false; });
@@ -580,7 +649,7 @@ export function initSiteEffects(): () => void {
       } catch (err) {
         if (btn) btn.disabled = false;
         if (hint) {
-          hint.textContent = isEn
+          hint.textContent = lang
             ? 'Submission failed, please try again later or contact us by phone.'
             : `提交失败：${(err as Error).message || '请稍后重试或电话联系'}`;
           hint.hidden = false;

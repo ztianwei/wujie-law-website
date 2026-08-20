@@ -21,11 +21,19 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar';
-import { PASS_KEY } from '@/lib/admin';
+import { authApi, LEGACY_PASS_KEY, type AdminUser } from '@/lib/admin';
 
-export function NavUser() {
+export function NavUser({ user }: { user?: AdminUser | null }) {
   const { isMobile } = useSidebar();
   const { setTheme } = useTheme();
+  const name = user?.name || '管理员';
+  const initial = name.slice(0, 1) || '武';
+
+  const logout = async () => {
+    try { await authApi({ op: 'logout' }); } catch { /* 无论成败都清理本地并回登录页 */ }
+    localStorage.removeItem(LEGACY_PASS_KEY);
+    location.reload();
+  };
 
   return (
     <SidebarMenu>
@@ -37,11 +45,11 @@ export function NavUser() {
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
               <Avatar className="h-8 w-8 rounded-lg">
-                <AvatarFallback className="rounded-lg">武</AvatarFallback>
+                <AvatarFallback className="rounded-lg">{initial}</AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">管理员</span>
-                <span className="truncate text-xs">武婕律师网站</span>
+                <span className="truncate font-medium">{name}</span>
+                <span className="truncate text-xs">{user?.email || '武婕律师网站'}</span>
               </div>
               <ChevronsUpDownIcon className="ml-auto size-4" />
             </SidebarMenuButton>
@@ -69,7 +77,7 @@ export function NavUser() {
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem
-              onClick={() => { localStorage.removeItem(PASS_KEY); location.reload(); }}
+              onClick={logout}
             >
               <LogOutIcon />
               退出登录

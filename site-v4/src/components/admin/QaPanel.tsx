@@ -16,15 +16,18 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { api, useCol, QA_CATS, CAT_EN_MAP, type QaEntry } from '@/lib/admin';
 import { AdminDataTable } from './AdminDataTable';
+import JaFields, { type JaField } from './JaFields';
 import { langCols, LANG_COL_LABELS } from './langCols';
 import TagSelect from './TagSelect';
 
-export type QaDraft = { cat: string; cat_en: string; q: string; a: string; q_en: string; a_en: string };
-export const emptyQaDraft: QaDraft = { cat: QA_CATS[0], cat_en: CAT_EN_MAP[QA_CATS[0]] || '', q: '', a: '', q_en: '', a_en: '' };
+export type QaDraft = { cat: string; cat_en: string; cat_ja: string; q: string; a: string; q_en: string; q_ja: string; a_en: string; a_ja: string };
+export const emptyQaDraft: QaDraft = { cat: QA_CATS[0], cat_en: CAT_EN_MAP[QA_CATS[0]] || '', cat_ja: '', q: '', a: '', q_en: '', q_ja: '', a_en: '', a_ja: '' };
 type Draft = QaDraft;
 const empty = emptyQaDraft;
 
 /* 双语字段中英左右两栏：分类|英文分类、问题|英文问题、回答|英文回答（客户提问「收录为问答」也复用） */
+export const QA_JA: JaField[] = [{ key: 'cat_ja', label: '分類' }, { key: 'q_ja', label: '質問', area: true }, { key: 'a_ja', label: '回答', area: true }];
+
 export function QaFields({ draft, setDraft, idPrefix, catOptions, catEnOptions }: {
   draft: Draft;
   setDraft: (d: Draft) => void;
@@ -45,6 +48,7 @@ export function QaFields({ draft, setDraft, idPrefix, catOptions, catEnOptions }
     </div>
   );
   return (
+    <>
     <div className="grid gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-2">
@@ -75,6 +79,8 @@ export function QaFields({ draft, setDraft, idPrefix, catOptions, catEnOptions }
         {area('a_en', 'Answer (English)', true)}
       </div>
     </div>
+    <JaFields draft={draft} setDraft={setDraft} idPrefix={idPrefix} fields={QA_JA} />
+    </>
   );
 }
 
@@ -140,6 +146,7 @@ export default function QaPanel() {
     ...langCols<QaEntry>(
       (v) => !!(v.q && v.a),
       (v) => !!(v.q_en && v.a_en),
+         (v) => !!(v.q_ja && v.a_ja),
     ),
   ], []);
 
@@ -149,8 +156,8 @@ export default function QaPanel() {
         <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => {
           setEditing(v);
           setEDraft({
-            cat: v.cat || QA_CATS[0], cat_en: v.cat_en || '', q: v.q || '', a: v.a || '',
-            q_en: v.q_en || '', a_en: v.a_en || '',
+            cat: v.cat || QA_CATS[0], cat_en: v.cat_en || '', cat_ja: v.cat_ja || '', q: v.q || '', a: v.a || '',
+            q_en: v.q_en || '', q_ja: v.q_ja || '', a_en: v.a_en || '', a_ja: v.a_ja || '',
           });
         }}>
           编辑

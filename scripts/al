@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# aliyun CLI 包装：自动加载 ../.env.aliyun 里的凭证后执行
+# 用法：./scripts/al sts GetCallerIdentity
+set -euo pipefail
+
+ENV_FILE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/.env.aliyun"
+
+if [[ ! -f "$ENV_FILE" ]]; then
+  echo "缺少凭证文件：$ENV_FILE" >&2
+  exit 1
+fi
+
+# shellcheck disable=SC1090
+source "$ENV_FILE"
+
+if [[ -z "${ALIBABA_CLOUD_ACCESS_KEY_ID:-}" || -z "${ALIBABA_CLOUD_ACCESS_KEY_SECRET:-}" ]]; then
+  echo "$ENV_FILE 里的 AccessKey 还没填" >&2
+  exit 1
+fi
+
+# endpoint 地域要跟 API 的 --RegionId 一致，否则报 NotSupportedEndpoint。
+# 规则：调用方显式给了 --region 就用它；否则跟随 --RegionId；再否则用默认。
+region="${ALIBABA_CLOUD_REGION_ID:-cn-beijing}"
+explicit_region=0
+prev=""
+for arg in "$@"; do
+  [[ "$prev" == "--region"   ]] && { region="$arg"; explicit_region=1; }
+  [[ "$prev" == "--RegionId" && $explicit_region -eq 0 ]] && region="$arg"
+  prev="$arg"
+done
+
+if [[ $explicit_region -eq 1 ]]; then
+  exec aliyun "$@"
+else
+  exec aliyun --region "$region" "$@"
+fi

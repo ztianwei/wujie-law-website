@@ -17,14 +17,17 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { api, useCol, type QuoteEntry } from '@/lib/admin';
 import { AdminDataTable } from './AdminDataTable';
+import JaFields, { type JaField } from './JaFields';
 import { langCols, LANG_COL_LABELS } from './langCols';
 import TagSelect from './TagSelect';
 
 type Draft = {
   cat: string; text: string; source: string;
-  cat_en: string; text_en: string; source_en: string;
+  cat_en: string; cat_ja: string; text_en: string; text_ja: string; source_en: string; source_ja: string;
 };
-const empty: Draft = { cat: '', text: '', source: '', cat_en: '', text_en: '', source_en: '' };
+const empty: Draft = { cat: '', text: '', source: '', cat_en: '', cat_ja: '', text_en: '', text_ja: '', source_en: '', source_ja: '' };
+
+const QUOTE_JA: JaField[] = [{ key: 'cat_ja', label: 'テーマ' }, { key: 'source_ja', label: '出典' }, { key: 'text_ja', label: '語録', area: true }];
 
 function QuoteFields({ draft, setDraft, idPrefix, items }: {
   draft: Draft;
@@ -63,6 +66,7 @@ function QuoteFields({ draft, setDraft, idPrefix, items }: {
     </div>
   );
   return (
+    <>
     <div className="grid gap-4 sm:grid-cols-2">
       <div className="grid gap-2">
         <Label>主题（中文）</Label>
@@ -82,6 +86,8 @@ function QuoteFields({ draft, setDraft, idPrefix, items }: {
       {field('source', '来源（中文，可选）', '如：凉子访谈录')}
       {field('source_en', 'Source (English)')}
     </div>
+    <JaFields draft={draft} setDraft={setDraft} idPrefix={idPrefix} fields={QUOTE_JA} />
+    </>
   );
 }
 
@@ -147,6 +153,7 @@ export default function QuotesPanel() {
     ...langCols<QuoteEntry>(
       (v) => !!v.text,
       (v) => !!(v.cat_en && v.text_en),
+         (v) => !!(v.cat_ja && v.text_ja),
     ),
   ], []);
 
@@ -157,7 +164,7 @@ export default function QuotesPanel() {
           setEditing(v);
           setEDraft({
             cat: v.cat || '', text: v.text || '', source: v.source || '',
-            cat_en: v.cat_en || '', text_en: v.text_en || '', source_en: v.source_en || '',
+            cat_en: v.cat_en || '', cat_ja: v.cat_ja || '', text_en: v.text_en || '', text_ja: v.text_ja || '', source_en: v.source_en || '', source_ja: v.source_ja || '',
           });
         }}>
           编辑

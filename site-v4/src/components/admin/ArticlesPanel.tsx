@@ -16,13 +16,16 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { api, useCol, CAT_EN_MAP, type ArticleEntry } from '@/lib/admin';
 import { AdminDataTable } from './AdminDataTable';
+import JaFields, { type JaField } from './JaFields';
 import { langCols, LANG_COL_LABELS } from './langCols';
 import TagSelect from './TagSelect';
 
-type Draft = { title: string; title_en: string; tag: string; tag_en: string; source: string; date: string; url: string };
-const empty: Draft = { title: '', title_en: '', tag: '', tag_en: '', source: '公众号文章', date: '', url: '' };
+type Draft = { title: string; title_en: string; title_ja: string; tag: string; tag_en: string; tag_ja: string; source: string; date: string; url: string };
+const empty: Draft = { title: '', title_en: '', title_ja: '', tag: '', tag_en: '', tag_ja: '', source: '公众号文章', date: '', url: '' };
 
 /* 双语字段中英左右两栏；其余字段两列排布 */
+const ARTICLE_JA: JaField[] = [{ key: 'tag_ja', label: 'タグ' }, { key: 'title_ja', label: 'タイトル', area: true }];
+
 function ArticleFields({ draft, setDraft, idPrefix, tagOptions, tagEnOptions }: {
   draft: Draft;
   setDraft: (d: Draft) => void;
@@ -43,6 +46,7 @@ function ArticleFields({ draft, setDraft, idPrefix, tagOptions, tagEnOptions }: 
     </div>
   );
   return (
+    <>
     <div className="grid gap-4 sm:grid-cols-2">
       {field('title', '标题（中文）')}
       {field('title_en', 'Title (English)', 'text', 'Appears on the English site once filled')}
@@ -72,6 +76,8 @@ function ArticleFields({ draft, setDraft, idPrefix, tagOptions, tagEnOptions }: 
       {field('date', '日期', 'date')}
       {field('url', '文章链接')}
     </div>
+    <JaFields draft={draft} setDraft={setDraft} idPrefix={idPrefix} fields={ARTICLE_JA} />
+    </>
   );
 }
 
@@ -139,6 +145,7 @@ export default function ArticlesPanel() {
     ...langCols<ArticleEntry>(
       (v) => !!v.title,
       (v) => !!v.title_en,
+         (v) => !!v.title_ja,
     ),
   ], []);
 
@@ -148,7 +155,7 @@ export default function ArticlesPanel() {
         <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => {
           setEditing(a);
           setEDraft({
-            title: a.title || '', title_en: a.title_en || '', tag: a.tag || '', tag_en: a.tag_en || '',
+            title: a.title || '', title_en: a.title_en || '', title_ja: a.title_ja || '', tag: a.tag || '', tag_en: a.tag_en || '', tag_ja: a.tag_ja || '',
             source: a.source || '', date: a.date || '', url: a.url || '',
           });
         }}>

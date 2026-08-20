@@ -47,12 +47,14 @@ export default function VideosPanel() {
   const [share, setShare] = useState('');
   const [title, setTitle] = useState('');
   const [titleEn, setTitleEn] = useState('');
+  const [titleJa, setTitleJa] = useState('');
   const [section, setSection] = useState(VIDEO_SECTIONS[0]);
   const [image, setImage] = useState('');
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<VideoEntry | null>(null);
   const [eTitle, setETitle] = useState('');
   const [eTitleEn, setETitleEn] = useState('');
+  const [eTitleJa, setETitleJa] = useState('');
   const [eSection, setESection] = useState(VIDEO_SECTIONS[0]);
   const [eHref, setEHref] = useState('');
   const [eImage, setEImage] = useState('');
@@ -63,9 +65,9 @@ export default function VideosPanel() {
     if (!image) return toast.error('请选择封面图片');
     setBusy(true);
     try {
-      await api({ op: 'add', col: 'videos', shareText: share, title, title_en: titleEn, section, image, imageType: 'image/jpeg' });
+      await api({ op: 'add', col: 'videos', shareText: share, title, title_en: titleEn, title_ja: titleJa, section, image, imageType: 'image/jpeg' });
       toast.success('已添加，页面即刻生效');
-      setShare(''); setTitle(''); setTitleEn(''); setSection(VIDEO_SECTIONS[0]); setImage('');
+      setShare(''); setTitle(''); setTitleEn(''); setTitleJa(''); setSection(VIDEO_SECTIONS[0]); setImage('');
       setAddOpen(false);
       refresh();
     } catch (e) {
@@ -79,7 +81,7 @@ export default function VideosPanel() {
     try {
       const payload: Record<string, unknown> = {
         op: 'update', col: 'videos', key: editing.key,
-        fields: { title: eTitle, title_en: eTitleEn, href: eHref, section: eSection },
+        fields: { title: eTitle, title_en: eTitleEn, title_ja: eTitleJa, href: eHref, section: eSection },
       };
       if (eImage) { payload.image = eImage; payload.imageType = 'image/jpeg'; }
       await api(payload);
@@ -127,6 +129,7 @@ export default function VideosPanel() {
     ...langCols<VideoEntry>(
       (v) => !!v.title,
       (v) => !!v.title_en,
+      (v) => !!v.title_ja,
     ),
   ], []);
 
@@ -134,7 +137,7 @@ export default function VideosPanel() {
     return (
       <>
         <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => {
-          setEditing(v); setETitle(v.title); setETitleEn(v.title_en || ''); setESection(v.section || VIDEO_SECTIONS[0]); setEHref(v.href); setEImage('');
+          setEditing(v); setETitle(v.title); setETitleEn(v.title_en || ''); setETitleJa(v.title_ja || ''); setESection(v.section || VIDEO_SECTIONS[0]); setEHref(v.href); setEImage('');
         }}>
           编辑
         </Button>
@@ -198,6 +201,10 @@ export default function VideosPanel() {
                 <Label htmlFor="v-title-en">Title (English)</Label>
                 <Input id="v-title-en" placeholder="Appears on the English site once filled" value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
               </div>
+              <div className="grid gap-2">
+                <Label htmlFor="v-title-ja">タイトル（日本語）</Label>
+                <Input id="v-title-ja" placeholder="入力すると日本語版に表示されます" value={titleJa} onChange={(e) => setTitleJa(e.target.value)} />
+              </div>
             </div>
             <div className="grid gap-2">
               <Label>板块</Label>
@@ -227,6 +234,10 @@ export default function VideosPanel() {
               <div className="grid gap-2">
                 <Label htmlFor="ve-title-en">Title (English)</Label>
                 <Input id="ve-title-en" placeholder="Appears on the English site once filled" value={eTitleEn} onChange={(e) => setETitleEn(e.target.value)} />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="ve-title-ja">タイトル（日本語）</Label>
+                <Input id="ve-title-ja" placeholder="入力すると日本語版に表示されます" value={eTitleJa} onChange={(e) => setETitleJa(e.target.value)} />
               </div>
             </div>
             <div className="grid gap-2">

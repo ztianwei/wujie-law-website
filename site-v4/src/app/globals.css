@@ -54,6 +54,13 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
+/* 日语页整体换日文字族：中文字体的汉字字形（実/報/検）在日语里是错的。
+ * 只覆盖这两个字体变量——务必留在 :root 之外、且不要把主题变量卷进来。 */
+html[lang="ja"] {
+  --serif: var(--font-serif-jp), 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  --sans: var(--font-sans-jp), 'Hiragino Sans', 'Yu Gothic', sans-serif;
+}
+
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, sans-serif;

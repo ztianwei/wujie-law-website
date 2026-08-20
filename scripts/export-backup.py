@@ -21,8 +21,9 @@ from datetime import date
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://wj2.313818.xyz'
-PUBLIC_COLS = ['videos', 'articles', 'qa', 'cases', 'media', 'mediathemes', 'quotes']
-BLOB_RE = re.compile(r'https://[a-z0-9]+\.public\.blob\.vercel-storage\.com/(\S+)')
+PUBLIC_COLS = ['videos', 'articles', 'qa', 'cases', 'media', 'mediathemes', 'quotes', 'sections']
+# URL 在 JSON 串里紧跟 `","key":...`，末尾不能用 \S+ 贪婪匹配
+BLOB_RE = re.compile(r'https://[a-z0-9]+\.public\.blob\.vercel-storage\.com/([^"\s\\]+)')
 
 
 def curl(url, post_json=None):

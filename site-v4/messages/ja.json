@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "titleSuffix": "武婕弁護士",
+    "homeTitle": "武婕弁護士 — 刑事弁護・民商事紛争解決・データコンプライアンス | 北京",
+    "homeDesc": "武婕弁護士は北京市鑫諾法律事務所のシニアパートナー。重大な職務犯罪・経済犯罪および死刑再審査事件の刑事弁護を専門とする。『人民日報』が二度にわたり特集。"
+  },
+  "brand": {
+    "name": "武婕",
+    "tag": "弁護士"
+  },
+  "nav": {
+    "home": "ホーム",
+    "about": "業務範囲",
+    "practice": "主要実績",
+    "teaching": "教育活動",
+    "media": "メディア掲載",
+    "articles": "論考",
+    "quotes": "語録",
+    "videos": "リーガルビュー",
+    "qa": "オンラインQ&A",
+    "contact": "お問い合わせ"
+  },
+  "common": {
+    "cta": "法律相談を予約",
+    "langLabel": "中文",
+    "menuLangLabel": "中文",
+    "footerMeta": "TEL 010-8391 3636 ・ 北京市西城区宣武門外大街10号 庄勝広場中央オフィスタワー北棟16階<br>© 2026 武婕弁護士 ・ 北京市鑫諾法律事務所 ・ <a href=\"https://beian.miit.gov.cn/\" target=\"_blank\" rel=\"noopener noreferrer\">京ICP备2026054019号</a> ・ 京公網安登録番号（申請中）",
+    "menuAria": "フルスクリーンメニュー",
+    "navAriaL": "メインナビゲーション（左）",
+    "navAriaR": "メインナビゲーション（右）",
+    "toggleAria": "メニューを開く"
+  },
+  "home": {
+    "nameChars": "<span class=\"char\">武</span><span class=\"char\">婕</span><span class=\"home-name-tag anim d1\">弁護士</span>",
+    "nameAria": "武婕弁護士",
+    "sub": "<span>刑事弁護</span> · <span>非訟・資本市場</span> · <span>民商事紛争解決</span> · <span>データコンプライアンス</span>",
+    "motto": "評価を交えずに観察することは、知性の最高の形である",
+    "footLeft": "北京市鑫諾法律事務所 ・ シニアパートナー",
+    "footMeta": "© 2026 武婕弁護士 ・ 北京市鑫諾法律事務所 ・ <a href=\"https://beian.miit.gov.cn/\" target=\"_blank\" rel=\"noopener noreferrer\">京ICP备2026054019号</a>",
+    "altPortrait": "武婕弁護士のポートレート"
+  }
+}

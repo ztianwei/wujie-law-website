@@ -24,7 +24,7 @@
     "cta": "Book a Consultation",
     "langLabel": "中文",
     "menuLangLabel": "中文",
-    "footerMeta": "Tel 010-8391 3636 · 16F, North Wing, Central Office Tower, Zhuangsheng Plaza, No.10 Xuanwumen Outer Street, Xicheng District, Beijing<br>© 2026 Wu Jie · Beijing Xinnuo Law Firm · ICP filing no. pending · Beijing MPS filing no. pending",
+    "footerMeta": "Tel 010-8391 3636 · 16F, North Wing, Central Office Tower, Zhuangsheng Plaza, No.10 Xuanwumen Outer Street, Xicheng District, Beijing<br>© 2026 Wu Jie · Beijing Xinnuo Law Firm · ICP <a href=\"https://beian.miit.gov.cn/\" target=\"_blank\" rel=\"noopener noreferrer\">京ICP备2026054019号</a> · Beijing MPS filing no. pending",
     "menuAria": "Menu",
     "navAriaL": "Primary navigation (left)",
     "navAriaR": "Primary navigation (right)",
@@ -36,6 +36,7 @@
     "sub": "Criminal Defense · Non-litigation & Capital Markets · Dispute Resolution · Data Compliance",
     "motto": "To observe without judging is the highest form of wisdom.",
     "footLeft": "Senior Partner, Beijing Xinnuo Law Firm",
+    "footMeta": "© 2026 Wu Jie · Beijing Xinnuo Law Firm · <a href=\"https://beian.miit.gov.cn/\" target=\"_blank\" rel=\"noopener noreferrer\">京ICP备2026054019号</a>",
     "altPortrait": "Portrait of Wu Jie"
   }
 }

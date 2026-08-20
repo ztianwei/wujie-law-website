@@ -21,13 +21,16 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { api, useCol, type MediaEntry, type MediaTheme } from '@/lib/admin';
 import { AdminDataTable } from './AdminDataTable';
+import JaFields, { type JaField } from './JaFields';
 import { langCols, LANG_COL_LABELS } from './langCols';
 import CoverPicker from './CoverPicker';
 
 /* ---------- 主题 ---------- */
 
-type ThemeDraft = { name: string; name_en: string; intro: string; intro_en: string };
-const emptyTheme: ThemeDraft = { name: '', name_en: '', intro: '', intro_en: '' };
+type ThemeDraft = { name: string; name_en: string; name_ja: string; intro: string; intro_en: string; intro_ja: string };
+const emptyTheme: ThemeDraft = { name: '', name_en: '', name_ja: '', intro: '', intro_en: '', intro_ja: '' };
+
+const THEME_JA: JaField[] = [{ key: 'name_ja', label: 'テーマ名' }, { key: 'intro_ja', label: '紹介', area: true }];
 
 function ThemeFields({ draft, setDraft, idPrefix }: {
   draft: ThemeDraft;
@@ -35,6 +38,7 @@ function ThemeFields({ draft, setDraft, idPrefix }: {
   idPrefix: string;
 }) {
   return (
+    <>
     <div className="grid gap-4 sm:grid-cols-2">
       <div className="grid gap-2">
         <Label htmlFor={`${idPrefix}-name`}>主题名称（中文）</Label>
@@ -73,6 +77,8 @@ function ThemeFields({ draft, setDraft, idPrefix }: {
         />
       </div>
     </div>
+    <JaFields draft={draft} setDraft={setDraft} idPrefix={idPrefix} fields={THEME_JA} />
+    </>
   );
 }
 
@@ -81,16 +87,18 @@ function ThemeFields({ draft, setDraft, idPrefix }: {
 type Draft = {
   theme: string;
   year: string; title: string; desc: string; url: string; caption: string;
-  year_en: string; title_en: string; desc_en: string;
+  year_en: string; year_ja: string; title_en: string; title_ja: string; desc_en: string; desc_ja: string;
   /* 新选配图（dataURL），提交时上传；current 为条目现有配图地址 */
   image: string;
 };
 const empty: Draft = {
   theme: '', year: '', title: '', desc: '', url: '', caption: '',
-  year_en: '', title_en: '', desc_en: '', image: '',
+  year_en: '', year_ja: '', title_en: '', title_ja: '', desc_en: '', desc_ja: '', image: '',
 };
 
 const NO_THEME = '__none__';
+
+const MEDIA_JA: JaField[] = [{ key: 'year_ja', label: '年' }, { key: 'title_ja', label: 'タイトル' }, { key: 'desc_ja', label: '説明', area: true }];
 
 function MediaFields({ draft, setDraft, idPrefix, current, themes }: {
   draft: Draft;
@@ -122,6 +130,7 @@ function MediaFields({ draft, setDraft, idPrefix, current, themes }: {
     </div>
   );
   return (
+    <>
     <div className="grid gap-4">
       <div className="grid gap-2">
         <Label>所属主题</Label>
@@ -157,6 +166,8 @@ function MediaFields({ draft, setDraft, idPrefix, current, themes }: {
       </div>
       {field('caption', '图注（可选，中文，显示在配图下方）')}
     </div>
+    <JaFields draft={draft} setDraft={setDraft} idPrefix={idPrefix} fields={MEDIA_JA} />
+    </>
   );
 }
 
@@ -258,6 +269,7 @@ export default function MediaPanel() {
     ...langCols<MediaTheme>(
       (v) => !!v.name,
       (v) => !!v.name_en,
+         (v) => !!v.name_ja,
     ),
   ], []);
 
@@ -267,8 +279,8 @@ export default function MediaPanel() {
         <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => {
           setThemeEditing(t);
           setThemeEDraft({
-            name: t.name || '', name_en: t.name_en || '',
-            intro: t.intro || '', intro_en: t.intro_en || '',
+            name: t.name || '', name_en: t.name_en || '', name_ja: t.name_ja || '',
+            intro: t.intro || '', intro_en: t.intro_en || '', intro_ja: t.intro_ja || '',
           });
         }}>
           编辑
@@ -317,6 +329,7 @@ export default function MediaPanel() {
     ...langCols<MediaEntry>(
       (v) => !!v.title,
       (v) => !!(v.title_en && v.desc_en),
+         (v) => !!(v.title_ja && v.desc_ja),
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
   ], [themes]);
@@ -330,7 +343,7 @@ export default function MediaPanel() {
             theme: v.theme || '',
             year: v.year || '', title: v.title || '', desc: v.desc || '',
             url: v.url || '', caption: v.caption || '', image: '',
-            year_en: v.year_en || '', title_en: v.title_en || '', desc_en: v.desc_en || '',
+            year_en: v.year_en || '', year_ja: v.year_ja || '', title_en: v.title_en || '', title_ja: v.title_ja || '', desc_en: v.desc_en || '', desc_ja: v.desc_ja || '',
           });
         }}>
           编辑

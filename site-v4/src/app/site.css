@@ -16,6 +16,8 @@
   --serif: "Noto Serif SC", "Songti SC", "STSong", serif;
   --sans: "Noto Sans SC", "PingFang SC", sans-serif;
   --latin: "Cormorant Garamond", Georgia, serif;
+  /* 日语行文本身带假名，中文那套宽字距会显得松散——统一收窄 */
+  --ja-tracking: .02em;
 
   --pad-x: clamp(1.25rem, 5vw, 4.5rem);
   --ease-out: cubic-bezier(.19, 1, .22, 1);
@@ -302,7 +304,9 @@ a { color: inherit; text-decoration: none; }
   width: 100%;
   padding: 0 var(--pad-x) clamp(1.4rem, 4vh, 2.8rem);
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: .55rem;
 }
 .home-foot-side {
   text-align: center;
@@ -311,6 +315,20 @@ a { color: inherit; text-decoration: none; }
   color: var(--mist);
   text-shadow: 0 1px 18px rgba(20, 25, 32, .9);
 }
+/* 首页版权 + 备案号行：比律所信息再弱一级 */
+.home-foot-meta {
+  text-align: center;
+  font-size: .62rem;
+  letter-spacing: .12em;
+  color: color-mix(in srgb, var(--mist) 70%, transparent);
+  text-shadow: 0 1px 18px rgba(20, 25, 32, .9);
+}
+.home-foot-meta a {
+  color: inherit;
+  border-bottom: 1px solid transparent;
+  transition: color .3s, border-color .3s;
+}
+.home-foot-meta a:hover { color: var(--gold-400); border-color: currentColor; }
 
 /* ---------- 正文外链 ---------- */
 .text-link {
@@ -357,9 +375,9 @@ a { color: inherit; text-decoration: none; }
   color: var(--gold-400);
 }
 .page-title {
-  font-family: var(--serif);
-  font-weight: 200;
-  font-size: clamp(2.6rem, 7vw, 5rem);
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: clamp(2.2rem, 4.8vw, 3.4rem);
   letter-spacing: .3em;
   margin-right: -.3em;
   line-height: 1.3;
@@ -451,6 +469,20 @@ a { color: inherit; text-decoration: none; }
   object-fit: cover;
   filter: saturate(.9);
 }
+/* 教学页第三组：四张等宽两列 */
+.photo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 2.6rem;
+}
+.photo-grid img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  filter: saturate(.9);
+}
+
 .photo-duo {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
@@ -479,7 +511,7 @@ a { color: inherit; text-decoration: none; }
   margin-top: .55rem;
 }
 @media (max-width: 720px) {
-  .photo-duo { grid-template-columns: 1fr; }
+  .photo-duo, .photo-grid { grid-template-columns: 1fr; }
 }
 
 /* ---------- 武婕语录 ---------- */
@@ -562,13 +594,23 @@ a { color: inherit; text-decoration: none; }
   margin-left: .5em;
 }
 .case-tab.is-active .n { color: rgba(239, 234, 226, .75); }
+.case-cat-title {
+  font-family: var(--serif);
+  font-weight: 200;
+  font-size: clamp(1.6rem, 3.5vw, 2.5rem);
+  letter-spacing: .2em;
+  line-height: 1.4;
+  margin: 4.2rem 0 2.2rem;
+}
+.case-wall > .case-cat-title:first-child { margin-top: 0; }
 .case-group-sub {
   text-align: center;
-  font-size: .8rem;
+  font-size: clamp(1.2rem, 2.5vw, 1.8rem);
   letter-spacing: .22em;
   color: var(--gold-400);
-  margin-bottom: 1.6rem;
+  margin: 3rem 0 1.6rem;
 }
+.case-cat-title + .case-group-sub { margin-top: 0; }
 .case-item {
   padding: 1.5rem 0 1.6rem;
   border-top: 1px solid var(--hairline);
@@ -583,7 +625,7 @@ a { color: inherit; text-decoration: none; }
 .case-head h3 {
   font-family: var(--serif);
   font-weight: 600;
-  font-size: 1.08rem;
+  font-size: clamp(1.02rem, 1.8vw, 1.3rem);
   letter-spacing: .05em;
   line-height: 1.7;
 }
@@ -891,7 +933,7 @@ body:has(.qa-layout) .float-cta {
 }
 @media (max-width: 900px) {
   .contact-grid { grid-template-columns: 1fr; }
-  .contact-grid .contact-map { min-height: 160px; }
+  .contact-grid .contact-map { min-height: 280px; }
 }
 .contact-list { list-style: none; display: grid; gap: 1.5rem; margin-top: 1rem; }
 .contact-list li { display: flex; gap: 1.1rem; align-items: flex-start; }
@@ -936,13 +978,33 @@ body:has(.qa-layout) .float-cta {
 .contact-map {
   margin-top: 2.6rem;
   height: 200px;
-  border: 1px dashed var(--hairline);
+  border: 1px solid var(--hairline);
   display: grid;
   place-items: center;
   color: var(--mist);
   font-size: .78rem;
   letter-spacing: .24em;
 }
+.contact-map iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  filter: grayscale(1) brightness(.92) contrast(1.02);
+  transition: filter .4s;
+}
+.contact-map:hover iframe { filter: grayscale(.35) brightness(.96); }
+.map-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  margin-top: .8rem;
+  color: var(--gold-400);
+  font-size: .78rem;
+  letter-spacing: .14em;
+  transition: color .3s;
+}
+.map-nav:hover { color: var(--paper); }
 
 /* ---------- 页脚（内页） ---------- */
 .footer {
@@ -972,6 +1034,12 @@ body:has(.qa-layout) .float-cta {
   letter-spacing: .1em;
   margin-top: 1.4rem;
 }
+.footer-meta a {
+  color: inherit;
+  border-bottom: 1px solid transparent;
+  transition: color .3s, border-color .3s;
+}
+.footer-meta a:hover { color: var(--gold-400); border-color: currentColor; }
 .footer-lang { margin-top: 1.2rem; }
 .footer-lang a {
   display: inline-block;
@@ -984,6 +1052,38 @@ body:has(.qa-layout) .float-cta {
   transition: border-color .3s, color .3s;
 }
 .footer-lang a:hover { border-color: var(--gold-400); color: var(--paper); }
+
+/* 联系页：微信二维码 */
+.contact-qr {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  margin-top: 1.6rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--hairline);
+}
+.contact-qr img {
+  width: 116px;
+  height: 116px;
+  flex: none;
+  background: var(--paper);
+  padding: 6px;
+  border-radius: 4px;
+}
+.contact-qr .k {
+  display: block;
+  font-size: .72rem;
+  letter-spacing: .2em;
+  color: var(--mist);
+  margin-bottom: .3rem;
+}
+.contact-qr .id {
+  font-family: var(--latin);
+  font-size: 1.05rem;
+  letter-spacing: .08em;
+  color: var(--gold-400);
+}
+.contact-qr .note { font-size: .76rem; color: var(--mist); margin-top: .35rem; }
 
 /* ---------- 悬浮 CTA（内页，与首页按钮同款） ---------- */
 .float-cta {
@@ -1219,3 +1319,14 @@ html[lang="en"] .menu-list a { letter-spacing: .18em; }
   .home-motto { animation: none !important; }
   .qa-item::details-content { transition: none; }
 }
+
+/* ---------- 日语版式（html[lang="ja"]） ---------- */
+/* 字族已在 globals.css 的 html[lang="ja"] 换成 Noto Serif/Sans JP。
+ * 与英文版不同，日语不换 latin 字族——沿用中文的版式骨架即可。
+ * 只收正文字距：日语假名混排下中文那套宽字距显得松散；
+ * 标题字距保留（大字距明朝体标题在日文排版里同样成立）。 */
+html[lang="ja"] .prose p,
+html[lang="ja"] .prose li { letter-spacing: var(--ja-tracking); }
+
+/* 语言切换：三语后每处不止一个链接 */
+.menu-list .lang + .lang { margin-top: .5rem; }

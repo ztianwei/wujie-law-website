@@ -4,24 +4,39 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Col } from './storage';
 
-export type { VideoEntry, ArticleEntry, QaEntry, CaseEntry, MediaEntry, MediaTheme, QuoteEntry, ConsultEntry, Col } from './storage';
+export type { VideoEntry, ArticleEntry, QaEntry, CaseEntry, MediaEntry, MediaTheme, QuoteEntry, ConsultEntry, SectionEntry, Col } from './storage';
 
-export const PASS_KEY = 'wj-admin-pass';
+/* 旧版把明文密码存在这里，现已改为 HttpOnly 会话 cookie；
+ * 保留 key 只为登录时清掉遗留值。 */
+export const LEGACY_PASS_KEY = 'wj-admin-pass';
 
-export function getPass() {
-  return typeof window === 'undefined' ? '' : localStorage.getItem(PASS_KEY) || '';
+export interface AdminUser {
+  key: string;
+  email: string;
+  name: string;
+  role: 'owner' | 'admin';
+  /* 初始密码/被重置后为 true，需先改密码才能使用后台 */
+  mustChangePwd?: boolean;
+  disabled?: boolean;
+  createdAt: string;
+  lastLogin?: string;
 }
 
-export async function api(payload: Record<string, unknown>) {
-  const r = await fetch('/api/manage', {
+/* 会话走 HttpOnly cookie，fetch 默认同源带上，请求体里不再有任何凭证 */
+async function post(url: string, payload: Record<string, unknown>) {
+  const r = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ pass: getPass(), ...payload }),
+    body: JSON.stringify(payload),
   });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
   return d;
 }
+
+export const api = (payload: Record<string, unknown>) => post('/api/manage', payload);
+export const authApi = (payload: Record<string, unknown>) => post('/api/auth', payload);
+export const usersApi = (payload: Record<string, unknown>) => post('/api/users', payload);
 
 /* 客户端压缩：最长边 720px JPEG，避免上传原图 */
 export function compressImage(file: File): Promise<string> {
