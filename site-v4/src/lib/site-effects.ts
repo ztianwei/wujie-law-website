@@ -396,7 +396,11 @@ export function initSiteEffects(): () => void {
         items.forEach((a) => {
           const row = document.createElement('a');
           row.className = 'article-row';
-          if (a.url) { row.href = a.url; row.target = '_blank'; row.rel = 'noopener'; } else { row.href = '#'; }
+          /* 有站内正文（本语言或中文兜底）→ 站内详情页；否则外链原文 */
+          const hasBody = lang === 'zh' ? a.hasContent : (a[`hasContent_${lang}`] || a.hasContent);
+          if (hasBody) {
+            row.href = `${lang === 'zh' ? '' : `/${lang}`}/articles/${a.key}`;
+          } else if (a.url) { row.href = a.url; row.target = '_blank'; row.rel = 'noopener'; } else { row.href = '#'; }
           const mk = (cls: string, text: string) => {
             const s = document.createElement('span');
             s.className = cls;

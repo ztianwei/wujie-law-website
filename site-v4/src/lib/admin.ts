@@ -38,13 +38,13 @@ export const api = (payload: Record<string, unknown>) => post('/api/manage', pay
 export const authApi = (payload: Record<string, unknown>) => post('/api/auth', payload);
 export const usersApi = (payload: Record<string, unknown>) => post('/api/users', payload);
 
-/* 客户端压缩：最长边 720px JPEG，避免上传原图 */
-export function compressImage(file: File): Promise<string> {
+/* 客户端压缩：最长边默认 720px JPEG（封面）；文章插图传 1400 */
+export function compressImage(file: File, maxSide = 720): Promise<string> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const im = new Image();
     im.onload = () => {
-      const scale = Math.min(1, 720 / Math.max(im.width, im.height));
+      const scale = Math.min(1, maxSide / Math.max(im.width, im.height));
       const c = document.createElement('canvas');
       c.width = Math.round(im.width * scale);
       c.height = Math.round(im.height * scale);
@@ -67,7 +67,8 @@ export function useCol<T>(col: Col) {
         const d = await api({ op: 'list', col });
         setItems(d.items || []);
       } else {
-        const r = await fetch(`/api/${col}`, { cache: 'no-store' });
+        /* 文章公开接口默认不带正文，后台编辑器需要完整数据 */
+        const r = await fetch(col === 'articles' ? '/api/articles?full=1' : `/api/${col}`, { cache: 'no-store' });
         setItems(r.ok ? await r.json() : []);
       }
     } catch {

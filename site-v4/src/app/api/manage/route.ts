@@ -10,16 +10,21 @@ import {
   type Col, type Entry, type VideoEntry, type ArticleEntry, type QaEntry, type MediaEntry,
   type SectionType, type SectionEntry,
 } from '@/lib/storage';
+import { sanitizeArticleHtml, extractUploadedImages } from '@/lib/article-html';
 
 /* 条目携带的上传图片（视频封面 / 媒体配图 / image 区块），删除条目时一并清理。
  * sections 的 body 多数是正文文本，isUploadedImage 会自动滤掉，只留真正的图片 URL */
 function entryUploadedImages(entry: Entry) {
+  const a = entry as ArticleEntry;
   return [
     (entry as VideoEntry).cover,
     (entry as MediaEntry).img,
     (entry as SectionEntry).body,
+    /* 文章正文里的插图 */
+    ...extractUploadedImages(a.content), ...extractUploadedImages(a.content_en), ...extractUploadedImages(a.content_ja),
   ].filter(isUploadedImage);
 }
+const ARTICLE_CONTENT_FIELDS = ['content', 'content_en', 'content_ja'] as const;
 
 export const dynamic = 'force-dynamic';
 
@@ -94,6 +99,14 @@ export async function POST(req: NextRequest) {
 
     /* 管理端拉取列表（consults 含联系方式，不提供公开 GET，只能带密码读取） */
     if (op === 'list') return json({ items });
+
+    /* 编辑器正文插图上传：只存文件、返回 URL，正文保存时一并入库 */
+    if (op === 'upload') {
+      if (col !== 'articles') return json({ error: '仅文章支持正文插图' }, 400);
+      if (!body.image) return json({ error: '缺少图片' }, 400);
+      const url = await uploadCover(String(body.key || 'draft'), String(body.image), body.imageType as string, 'articles');
+      return json({ ok: true, url });
+    }
 
     if (op === 'import') {
       if (!Array.isArray(body.items)) return json({ error: 'items 必须是数组' }, 400);
@@ -174,6 +187,13 @@ export async function POST(req: NextRequest) {
         : col === 'sections' ? ['page', 'type', 'heading', 'heading_en', 'heading_ja', 'body', 'body_en', 'body_ja']
         : ['title', 'title_en', 'title_ja', 'tag', 'tag_en', 'tag_ja', 'source', 'date', 'url'];
       for (const k of allowed) if (k in f) entry[k] = clean(f[k]);
+      if (col === 'articles') {
+        /* 正文走白名单消毒而非 clean；被替换掉的站内插图顺手删文件 */
+        const before = entryUploadedImages(entry as unknown as Entry);
+        for (const k of ARTICLE_CONTENT_FIELDS) if (k in f) entry[k] = sanitizeArticleHtml(f[k]);
+        const after = new Set(entryUploadedImages(entry as unknown as Entry));
+        for (const u of before) if (!after.has(u)) await deleteUpload(u);
+      }
       if (col === 'sections' && !SECTION_TYPES.includes(entry.type as SectionType)) {
         return json({ error: `区块类型无效：${String(entry.type)}` }, 400);
       }
@@ -306,6 +326,9 @@ export async function POST(req: NextRequest) {
         source: clean(body.source),
         date: clean(body.date),
         url: clean(body.url),
+        content: sanitizeArticleHtml(body.content),
+        content_en: sanitizeArticleHtml(body.content_en),
+        content_ja: sanitizeArticleHtml(body.content_ja),
       };
       await writeCol(col, [entry, ...items]);
       return json({ ok: true, entry });

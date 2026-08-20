@@ -64,6 +64,10 @@ export interface ArticleEntry {
   source?: string;
   date?: string;
   url?: string;
+  /* 站内正文（消毒后的 HTML）；有正文则列表链到站内详情页，否则仍外链 url */
+  content?: string;
+  content_en?: string;
+  content_ja?: string;
 }
 export interface QaEntry {
   key: string;
@@ -242,7 +246,8 @@ export async function deleteUpload(url: string) {
   await blobDel(url).catch(() => {});
 }
 
-export async function uploadCover(key: string, image: string, imageType?: string) {
+/* 上传图片（base64 data URL）。dir 为子目录：covers（封面/配图）或 articles（文章正文插图） */
+export async function uploadCover(key: string, image: string, imageType?: string, dir: 'covers' | 'articles' = 'covers') {
   const b64 = String(image).replace(/^data:[^;]+;base64,/, '');
   const buf = Buffer.from(b64, 'base64');
   if (buf.length > 5 * 1024 * 1024) throw new Error('图片过大（>5MB）');
@@ -251,12 +256,12 @@ export async function uploadCover(key: string, image: string, imageType?: string
     const safe = String(key).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 80) || 'img';
     const ext = imageType?.includes('png') ? 'png' : imageType?.includes('webp') ? 'webp' : 'jpg';
     const name = `${safe}-${Date.now()}.${ext}`;
-    const dir = path.join(DATA_DIR, 'uploads', 'covers');
-    await fs.mkdir(dir, { recursive: true });
-    await fs.writeFile(path.join(dir, name), buf);
-    return `${UPLOAD_PREFIX}covers/${name}`;
+    const absDir = path.join(DATA_DIR, 'uploads', dir);
+    await fs.mkdir(absDir, { recursive: true });
+    await fs.writeFile(path.join(absDir, name), buf);
+    return `${UPLOAD_PREFIX}${dir}/${name}`;
   }
-  const blob = await put(`manual/covers/${key}-${Date.now()}.jpg`, buf, {
+  const blob = await put(`manual/${dir}/${key}-${Date.now()}.jpg`, buf, {
     access: 'public',
     addRandomSuffix: false,
     contentType: imageType || 'image/jpeg',
