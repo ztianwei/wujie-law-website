@@ -58,6 +58,9 @@ export interface ArticleEntry {
   title: string;
   title_en?: string;
   title_ja?: string;
+  subtitle?: string;
+  subtitle_en?: string;
+  subtitle_ja?: string;
   tag?: string;
   tag_en?: string;
   tag_ja?: string;

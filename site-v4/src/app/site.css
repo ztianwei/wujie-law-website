@@ -705,6 +705,15 @@ a { color: inherit; text-decoration: none; }
   letter-spacing: .05em;
 }
 .article-row .d { font-size: .74rem; color: var(--mist); letter-spacing: .1em; }
+.article-row .t .sub {
+  display: block;
+  margin-top: .3rem;
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: .8rem;
+  letter-spacing: .06em;
+  color: var(--mist);
+}
 .article-empty { text-align: center; color: var(--mist); font-size: .9rem; padding: 3rem 0; }
 
 /* ---------- 文章详情页 ---------- */
@@ -790,6 +799,16 @@ a { color: inherit; text-decoration: none; }
 .page-head .page-label { display: block; margin-bottom: 1.6rem; }
 .page-head.article-head { max-width: 52rem; margin-inline: auto; }
 .page-title.article-title { font-size: clamp(1.5rem, 3.2vw, 2.3rem); letter-spacing: .12em; text-wrap: balance; }
+.article-subtitle {
+  margin-top: 1rem;
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(.95rem, 1.6vw, 1.1rem);
+  letter-spacing: .14em;
+  color: var(--mist);
+  text-wrap: balance;
+}
+html[lang="en"] .article-subtitle { font-family: var(--latin); letter-spacing: .04em; font-size: 1.15rem; }
 .article-foot a:hover { color: var(--paper); }
 .article-foot .src { color: var(--mist); }
 html[lang="en"] .article-body { font-family: var(--latin); font-size: 1.12rem; letter-spacing: 0; line-height: 1.85; }

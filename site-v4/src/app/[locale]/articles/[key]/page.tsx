@@ -24,8 +24,10 @@ const pick = (m: Record<string, string>, locale: string) => m[locale] ?? m.zh;
 
 /* 取本语言字段，缺失回落中文（与列表页「有英文才展示」规则相对应：
  * 列表只把 title 已翻译的文章放进英文版，正文允许暂未翻译时先看中文） */
-function field(a: ArticleEntry, base: 'title' | 'content' | 'tag', locale: string) {
+function field(a: ArticleEntry, base: 'title' | 'subtitle' | 'content' | 'tag', locale: string) {
   const v = locale === 'zh' ? a[base] : (a[`${base}_${locale}` as keyof ArticleEntry] as string | undefined);
+  /* 副标题是装饰性文案，不做中文兜底：英文版没填就不显示 */
+  if (base === 'subtitle') return (v && String(v).trim()) || '';
   return (v && String(v).trim()) || a[base] || '';
 }
 
@@ -43,7 +45,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!a) return { title: t('titleSuffix') };
   return {
     title: `${field(a, 'title', locale)} — ${t('titleSuffix')}`,
-    description: htmlToText(field(a, 'content', locale)),
+    description: field(a, 'subtitle', locale) || htmlToText(field(a, 'content', locale)),
   };
 }
 
@@ -54,6 +56,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
   if (!a) notFound();
 
   const title = field(a, 'title', locale);
+  const subtitle = field(a, 'subtitle', locale);
   const tag = field(a, 'tag', locale);
   const html = field(a, 'content', locale);
   const meta = [tag, locale === 'zh' ? a.source : '', a.date].filter(Boolean);
@@ -65,6 +68,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
       <div className="page-head article-head">
         <p className="page-label" dangerouslySetInnerHTML={{ __html: listTitle }} />
         <h1 className="page-title article-title">{title}</h1>
+        {subtitle && <p className="article-subtitle">{subtitle}</p>}
         <div className="page-rule"></div>
       </div>
       <div className="container">

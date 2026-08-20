@@ -408,7 +408,11 @@ export function initSiteEffects(): () => void {
             return s;
           };
           row.appendChild(mk('tag', tr(a, 'tag', lang)));
-          row.appendChild(mk('t', tr(a, 'title', lang)));
+          const t = mk('t', tr(a, 'title', lang));
+          /* 副标题：本语言有才显示，不回落中文 */
+          const sub = lang === 'zh' ? a.subtitle : a[`subtitle_${lang}`];
+          if (sub) { const s = mk('sub', String(sub)); t.appendChild(s); }
+          row.appendChild(t);
           row.appendChild(mk('d', lang === 'zh' ? [a.source, a.date].filter(Boolean).join(' · ') : (a.date || '')));
           frag.appendChild(row);
         });

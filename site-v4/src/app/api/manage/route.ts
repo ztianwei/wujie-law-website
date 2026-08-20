@@ -185,7 +185,7 @@ export async function POST(req: NextRequest) {
         : col === 'mediathemes' ? ['name', 'name_en', 'name_ja', 'intro', 'intro_en', 'intro_ja']
         : col === 'quotes' ? ['cat', 'text', 'source', 'cat_en', 'cat_ja', 'text_en', 'text_ja', 'source_en', 'source_ja']
         : col === 'sections' ? ['page', 'type', 'heading', 'heading_en', 'heading_ja', 'body', 'body_en', 'body_ja']
-        : ['title', 'title_en', 'title_ja', 'tag', 'tag_en', 'tag_ja', 'source', 'date', 'url'];
+        : ['title', 'title_en', 'title_ja', 'subtitle', 'subtitle_en', 'subtitle_ja', 'tag', 'tag_en', 'tag_ja', 'source', 'date', 'url'];
       for (const k of allowed) if (k in f) entry[k] = clean(f[k]);
       if (col === 'articles') {
         /* 正文走白名单消毒而非 clean；被替换掉的站内插图顺手删文件 */
@@ -320,6 +320,9 @@ export async function POST(req: NextRequest) {
         title,
         title_en: clean(body.title_en),
         title_ja: clean(body.title_ja),
+        subtitle: clean(body.subtitle),
+        subtitle_en: clean(body.subtitle_en),
+        subtitle_ja: clean(body.subtitle_ja),
         tag: clean(body.tag),
         tag_en: clean(body.tag_en),
         tag_ja: clean(body.tag_ja),

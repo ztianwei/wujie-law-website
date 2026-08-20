@@ -25,22 +25,24 @@ import TagSelect from './TagSelect';
 
 type Draft = {
   title: string; title_en: string; title_ja: string;
+  subtitle: string; subtitle_en: string; subtitle_ja: string;
   tag: string; tag_en: string; tag_ja: string;
   source: string; date: string; url: string;
   content: string; content_en: string; content_ja: string;
 };
 const empty: Draft = {
-  title: '', title_en: '', title_ja: '', tag: '', tag_en: '', tag_ja: '',
+  title: '', title_en: '', title_ja: '', subtitle: '', subtitle_en: '', subtitle_ja: '', tag: '', tag_en: '', tag_ja: '',
   source: '公众号文章', date: '', url: '', content: '', content_en: '', content_ja: '',
 };
 const toDraft = (a: ArticleEntry): Draft => ({
   title: a.title || '', title_en: a.title_en || '', title_ja: a.title_ja || '',
+  subtitle: a.subtitle || '', subtitle_en: a.subtitle_en || '', subtitle_ja: a.subtitle_ja || '',
   tag: a.tag || '', tag_en: a.tag_en || '', tag_ja: a.tag_ja || '',
   source: a.source || '', date: a.date || '', url: a.url || '',
   content: a.content || '', content_en: a.content_en || '', content_ja: a.content_ja || '',
 });
 
-const ARTICLE_JA: JaField[] = [{ key: 'tag_ja', label: 'タグ' }, { key: 'title_ja', label: 'タイトル', area: true }];
+const ARTICLE_JA: JaField[] = [{ key: 'tag_ja', label: 'タグ' }, { key: 'title_ja', label: 'タイトル', area: true }, { key: 'subtitle_ja', label: 'サブタイトル', area: true }];
 
 /* 元信息字段：双语中英左右两栏；其余两列排布；日语折叠在底部 */
 function ArticleFields({ draft, setDraft, idPrefix, tagOptions, tagEnOptions }: {
@@ -67,6 +69,8 @@ function ArticleFields({ draft, setDraft, idPrefix, tagOptions, tagEnOptions }: 
     <div className="grid gap-4 sm:grid-cols-2">
       {field('title', '标题（中文）')}
       {field('title_en', 'Title (English)', 'text', 'Appears on the English site once filled')}
+      {field('subtitle', '副标题（中文，可选）', 'text', '显示在标题下方')}
+      {field('subtitle_en', 'Subtitle (English, optional)')}
       <div className="grid gap-2">
         <Label>分类（中文）</Label>
         <TagSelect
