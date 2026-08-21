@@ -317,12 +317,14 @@ export function initSiteEffects(): () => void {
           videoWall.after(s);
           watchVideoSentinel(s);
         };
+        /* 微信内置浏览器拦截抖音域名：有视频号链接的视频在微信内改跳视频号 */
+        const inWechat = /MicroMessenger/i.test(navigator.userAgent);
         const buildCards = (items: Array<Record<string, string>>, batch: boolean) => {
           const frag = document.createDocumentFragment();
           items.forEach((v, i) => {
             const card = tpl.cloneNode(true) as HTMLAnchorElement;
             card.hidden = batch && i >= 12;
-            card.href = v.href || 'https://www.douyin.com/video/' + (v.id || '');
+            card.href = (inWechat && v.wx_href) ? v.wx_href : (v.href || 'https://www.douyin.com/video/' + (v.id || ''));
             const img = card.querySelector('img')!;
             const cover = v.cover || '';
             /* 相对路径统一为根路径，避免 /en/ 下解析错位 */

@@ -52,6 +52,8 @@ export interface VideoEntry {
   cover: string;
   /* 板块：专业内容（默认）| 律师感悟 */
   section?: string;
+  /* 微信视频号链接：微信内置浏览器拦截抖音域名，有此链接时微信内改跳视频号 */
+  wx_href?: string;
 }
 export interface ArticleEntry {
   key: string;

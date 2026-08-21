@@ -49,6 +49,7 @@ export default function VideosPanel() {
   const [titleEn, setTitleEn] = useState('');
   const [titleJa, setTitleJa] = useState('');
   const [section, setSection] = useState(VIDEO_SECTIONS[0]);
+  const [wxHref, setWxHref] = useState('');
   const [image, setImage] = useState('');
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<VideoEntry | null>(null);
@@ -57,6 +58,7 @@ export default function VideosPanel() {
   const [eTitleJa, setETitleJa] = useState('');
   const [eSection, setESection] = useState(VIDEO_SECTIONS[0]);
   const [eHref, setEHref] = useState('');
+  const [eWxHref, setEWxHref] = useState('');
   const [eImage, setEImage] = useState('');
   const [deleting, setDeleting] = useState<VideoEntry | null>(null);
 
@@ -65,9 +67,9 @@ export default function VideosPanel() {
     if (!image) return toast.error('请选择封面图片');
     setBusy(true);
     try {
-      await api({ op: 'add', col: 'videos', shareText: share, title, title_en: titleEn, title_ja: titleJa, section, image, imageType: 'image/jpeg' });
+      await api({ op: 'add', col: 'videos', shareText: share, title, title_en: titleEn, title_ja: titleJa, section, wx_href: wxHref, image, imageType: 'image/jpeg' });
       toast.success('已添加，页面即刻生效');
-      setShare(''); setTitle(''); setTitleEn(''); setTitleJa(''); setSection(VIDEO_SECTIONS[0]); setImage('');
+      setShare(''); setTitle(''); setTitleEn(''); setTitleJa(''); setSection(VIDEO_SECTIONS[0]); setWxHref(''); setImage('');
       setAddOpen(false);
       refresh();
     } catch (e) {
@@ -81,7 +83,7 @@ export default function VideosPanel() {
     try {
       const payload: Record<string, unknown> = {
         op: 'update', col: 'videos', key: editing.key,
-        fields: { title: eTitle, title_en: eTitleEn, title_ja: eTitleJa, href: eHref, section: eSection },
+        fields: { title: eTitle, title_en: eTitleEn, title_ja: eTitleJa, href: eHref, wx_href: eWxHref, section: eSection },
       };
       if (eImage) { payload.image = eImage; payload.imageType = 'image/jpeg'; }
       await api(payload);
@@ -126,6 +128,13 @@ export default function VideosPanel() {
         <span className="block max-w-72 truncate text-xs text-muted-foreground">{row.original.href}</span>
       ),
     },
+    {
+      accessorKey: 'wx_href',
+      header: '视频号',
+      cell: ({ row }) => row.original.wx_href
+        ? <Badge variant="outline" className="px-1.5 text-muted-foreground">已填</Badge>
+        : <span className="text-xs text-muted-foreground">—</span>,
+    },
     ...langCols<VideoEntry>(
       (v) => !!v.title,
       (v) => !!v.title_en,
@@ -137,7 +146,7 @@ export default function VideosPanel() {
     return (
       <>
         <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => {
-          setEditing(v); setETitle(v.title); setETitleEn(v.title_en || ''); setETitleJa(v.title_ja || ''); setESection(v.section || VIDEO_SECTIONS[0]); setEHref(v.href); setEImage('');
+          setEditing(v); setETitle(v.title); setETitleEn(v.title_en || ''); setETitleJa(v.title_ja || ''); setESection(v.section || VIDEO_SECTIONS[0]); setEHref(v.href); setEWxHref(v.wx_href || ''); setEImage('');
         }}>
           编辑
         </Button>
@@ -166,7 +175,7 @@ export default function VideosPanel() {
           col="videos"
           data={items}
           columns={columns}
-          columnLabels={{ cover: '封面', title: '标题', section: '板块', href: '跳转链接', ...LANG_COL_LABELS }}
+          columnLabels={{ cover: '封面', title: '标题', section: '板块', href: '跳转链接', wx_href: '视频号', ...LANG_COL_LABELS }}
           searchText={(v) => `${v.title} ${v.section || ''} ${v.href}`}
           searchPlaceholder="搜索标题或链接…"
           rowActions={rowActions}
@@ -211,6 +220,10 @@ export default function VideosPanel() {
               <SectionSelect value={section} onChange={setSection} idPrefix="v-add" />
             </div>
             <div className="grid gap-2">
+              <Label htmlFor="v-wx">微信视频号链接（可选）</Label>
+              <Input id="v-wx" placeholder="微信内打开时跳视频号，其他环境仍跳抖音" value={wxHref} onChange={(e) => setWxHref(e.target.value)} />
+            </div>
+            <div className="grid gap-2">
               <Label>封面图片（竖版）</Label>
               <CoverPicker image={image} onChange={setImage} />
             </div>
@@ -241,8 +254,12 @@ export default function VideosPanel() {
               </div>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="ve-href">跳转链接</Label>
+              <Label htmlFor="ve-href">抖音链接</Label>
               <Input id="ve-href" value={eHref} onChange={(e) => setEHref(e.target.value)} />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="ve-wx">微信视频号链接（可选）</Label>
+              <Input id="ve-wx" placeholder="微信内打开时跳视频号，其他环境仍跳抖音" value={eWxHref} onChange={(e) => setEWxHref(e.target.value)} />
             </div>
             <div className="grid gap-2">
               <Label>板块</Label>

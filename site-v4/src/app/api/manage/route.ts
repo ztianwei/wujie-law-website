@@ -178,7 +178,7 @@ export async function POST(req: NextRequest) {
         await writeCol(col, items);
         return json({ ok: true, entry });
       }
-      const allowed = col === 'videos' ? ['title', 'title_en', 'title_ja', 'href', 'section']
+      const allowed = col === 'videos' ? ['title', 'title_en', 'title_ja', 'href', 'wx_href', 'section']
         : col === 'qa' ? ['cat', 'cat_en', 'cat_ja', 'q', 'a', 'q_en', 'q_ja', 'a_en', 'a_ja']
         : col === 'cases' ? ['cat', 'sub', 'cat_en', 'cat_ja', 'sub_en', 'sub_ja', 'name', 'result', 'name_en', 'name_ja', 'result_en', 'result_ja']
         : col === 'media' ? ['theme', 'year', 'title', 'desc', 'url', 'img', 'caption', 'year_en', 'year_ja', 'title_en', 'title_ja', 'desc_en', 'desc_ja']
@@ -359,6 +359,7 @@ export async function POST(req: NextRequest) {
       title_ja: clean(body.title_ja),
       cover,
       section: clean(body.section) || '专业内容',
+      wx_href: clean(body.wx_href),
     };
     await writeCol(col, [entry, ...items]);
     return json({ ok: true, entry });
