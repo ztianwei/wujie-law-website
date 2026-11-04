@@ -396,6 +396,26 @@ a { color: inherit; text-decoration: none; }
   padding: 0 var(--pad-x) clamp(4rem, 9vw, 7rem);
 }
 .container.wide { max-width: 72rem; }
+/* 主要业绩页顶部的可编辑区块（「常年法律顾问客户」）：
+ * 与业绩墙同宽，h2 沿用 .case-cat-title 的一级分类标题样式，正文沿用 .case-item > p；
+ * 业绩墙首个分类标题 margin-top 为 0，所以间距由这里的 padding-bottom 给，
+ * 取值与 .case-cat-title 的上边距（4.2rem）一致，视觉上与各分类之间的间隔相同 */
+.page-intro { padding-bottom: 4.2rem; }
+.page-intro h2 {
+  font-family: var(--serif);
+  font-weight: 200;
+  font-size: clamp(1.6rem, 3.5vw, 2.5rem);
+  letter-spacing: .2em;
+  line-height: 1.4;
+  margin: 0 0 1.4rem;
+}
+.page-intro p {
+  font-size: .95rem;
+  line-height: 2;
+  color: var(--mist);
+  max-width: 56rem;
+}
+.page-intro strong { color: var(--paper); font-weight: 600; }
 
 /* 编辑排版（个人介绍等单栏内容） */
 .prose h2 {

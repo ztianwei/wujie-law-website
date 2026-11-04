@@ -7,7 +7,6 @@ import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -17,7 +16,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { api, useCol, type QuoteEntry } from '@/lib/admin';
 import { AdminDataTable } from './AdminDataTable';
-import JaFields, { type JaField } from './JaFields';
+import LangColumns from './LangColumns';
+import EditPage from './EditPage';
 import { langCols, LANG_COL_LABELS } from './langCols';
 import TagSelect from './TagSelect';
 
@@ -27,7 +27,6 @@ type Draft = {
 };
 const empty: Draft = { cat: '', text: '', source: '', cat_en: '', cat_ja: '', text_en: '', text_ja: '', source_en: '', source_ja: '' };
 
-const QUOTE_JA: JaField[] = [{ key: 'cat_ja', label: 'テーマ' }, { key: 'source_ja', label: '出典' }, { key: 'text_ja', label: '語録', area: true }];
 
 function QuoteFields({ draft, setDraft, idPrefix, items }: {
   draft: Draft;
@@ -42,19 +41,19 @@ function QuoteFields({ draft, setDraft, idPrefix, items }: {
     const peer = items.find((i) => i.cat === v);
     setDraft({ ...draft, cat: v, cat_en: draft.cat_en || peer?.cat_en || '' });
   };
-  const area = (k: 'text' | 'text_en', label: string, placeholder = '') => (
+  const area = (k: 'text' | 'text_en' | 'text_ja', label: string, placeholder = '') => (
     <div className="grid gap-2">
       <Label htmlFor={`${idPrefix}-${k}`}>{label}</Label>
       <Textarea
         id={`${idPrefix}-${k}`}
-        className="min-h-24"
+        className="min-h-32"
         placeholder={placeholder}
         value={draft[k]}
         onChange={(e) => setDraft({ ...draft, [k]: e.target.value })}
       />
     </div>
   );
-  const field = (k: 'source' | 'source_en', label: string, placeholder = '') => (
+  const field = (k: 'source' | 'source_en' | 'source_ja' | 'cat_ja', label: string, placeholder = '') => (
     <div className="grid gap-2">
       <Label htmlFor={`${idPrefix}-${k}`}>{label}</Label>
       <Input
@@ -66,28 +65,35 @@ function QuoteFields({ draft, setDraft, idPrefix, items }: {
     </div>
   );
   return (
-    <>
-    <div className="grid gap-4 sm:grid-cols-2">
-      <div className="grid gap-2">
-        <Label>主题（中文）</Label>
-        <TagSelect value={draft.cat} onChange={pickCat} options={catOptions} placeholder="选择或输入主题…" />
-      </div>
-      <div className="grid gap-2">
-        <Label>Theme (English)</Label>
-        <TagSelect
-          value={draft.cat_en}
-          onChange={(v) => setDraft({ ...draft, cat_en: v })}
-          options={catEnOptions}
-          placeholder="Section heading on the English site"
-        />
-      </div>
-      {area('text', '语录（中文）')}
-      {area('text_en', 'Quote (English)', 'Appears on the English site once theme and quote are filled')}
-      {field('source', '来源（中文，可选）', '如：凉子访谈录')}
-      {field('source_en', 'Source (English)')}
-    </div>
-    <JaFields draft={draft} setDraft={setDraft} idPrefix={idPrefix} fields={QUOTE_JA} />
-    </>
+    <LangColumns
+      zh={<>
+        <div className="grid gap-2">
+          <Label>主题</Label>
+          <TagSelect value={draft.cat} onChange={pickCat} options={catOptions} placeholder="选择或输入主题…" />
+        </div>
+        {area('text', '语录')}
+        {field('source', '来源（可选）', '如：凉子访谈录')}
+      </>}
+      en={<>
+        <div className="grid gap-2">
+          <Label>Theme</Label>
+          <TagSelect
+            value={draft.cat_en}
+            onChange={(v) => setDraft({ ...draft, cat_en: v })}
+            options={catEnOptions}
+            placeholder="Section heading on the English site"
+          />
+        </div>
+        {area('text_en', 'Quote', 'Appears on the English site once theme and quote are filled')}
+        {field('source_en', 'Source')}
+      </>}
+      ja={<>
+        {field('cat_ja', 'テーマ')}
+        {area('text_ja', '語録')}
+        {field('source_ja', '出典')}
+      </>}
+      hint="英文 / 日文的主题和语录都填了，该语言页面才显示这条。"
+    />
   );
 }
 
@@ -176,6 +182,22 @@ export default function QuotesPanel() {
     );
   }, []);
 
+  if (addOpen) {
+    return (
+      <EditPage title="添加语录" onCancel={() => setAddOpen(false)} onSave={add} busy={busy} saveLabel="添加">
+        <QuoteFields draft={draft} setDraft={setDraft} idPrefix="qt-add" items={items} />
+      </EditPage>
+    );
+  }
+
+  if (editing) {
+    return (
+      <EditPage title="编辑语录" onCancel={() => setEditing(null)} onSave={saveEdit} busy={busy} saveLabel="保存">
+        <QuoteFields draft={eDraft} setDraft={setEDraft} idPrefix="qt-edit" items={items} />
+      </EditPage>
+    );
+  }
+
   return (
     <div className="grid gap-4">
       {loading ? (
@@ -198,27 +220,7 @@ export default function QuotesPanel() {
         />
       )}
 
-      <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-3xl">
-          <DialogHeader><DialogTitle>添加语录</DialogTitle></DialogHeader>
-          <QuoteFields draft={draft} setDraft={setDraft} idPrefix="qt-add" items={items} />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setAddOpen(false)}>取消</Button>
-            <Button onClick={add} disabled={busy}>添加</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
-      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-3xl">
-          <DialogHeader><DialogTitle>编辑语录</DialogTitle></DialogHeader>
-          <QuoteFields draft={eDraft} setDraft={setEDraft} idPrefix="qt-edit" items={items} />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setEditing(null)}>取消</Button>
-            <Button onClick={saveEdit} disabled={busy}>保存</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
       <AlertDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
         <AlertDialogContent>

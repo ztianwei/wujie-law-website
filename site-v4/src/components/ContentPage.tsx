@@ -11,8 +11,10 @@ import Header from './Header';
 import Footer from './Footer';
 import FloatCta from './FloatCta';
 
-/* 后台可编辑的内页 slug */
+/* 后台可编辑的内页 slug：整页由 sections 渲染（有数据时替换静态快照） */
 const EDITABLE = new Set(['about']);
+/* 在静态快照前面追加 sections 的内页（如主要业绩页顶部的「常年法律顾问客户」） */
+const PREPEND = new Set(['practice']);
 
 export default async function ContentPage({ locale, slug }: { locale: string; slug: string }) {
   /* 某语言的静态快照缺失时回落中文，宁可语言不一致也不让页面崩 */
@@ -23,6 +25,14 @@ export default async function ContentPage({ locale, slug }: { locale: string; sl
       const rendered = renderSections(await readCol<SectionEntry>('sections'), slug, locale);
       if (rendered) html = rendered;
     } catch { /* 读取失败：保留静态快照 */ }
+  }
+  if (PREPEND.has(slug)) {
+    try {
+      const rendered = renderSections(
+        await readCol<SectionEntry>('sections'), slug, locale, 'container wide page-intro',
+      );
+      if (rendered) html = rendered + html;
+    } catch { /* 读取失败：只显示静态快照 */ }
   }
   return (
     <>

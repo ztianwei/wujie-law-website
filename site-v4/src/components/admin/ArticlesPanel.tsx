@@ -5,7 +5,7 @@
  * 有正文的文章前台链到站内详情页 /articles/<key>，没有正文的仍外链 url。 */
 import { useCallback, useMemo, useState } from 'react';
 import type { ColumnDef } from '@tanstack/react-table';
-import { ArrowLeft, ExternalLink, FileText, Plus } from 'lucide-react';
+import { ExternalLink, FileText, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -18,7 +18,8 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { api, useCol, compressImage, CAT_EN_MAP, type ArticleEntry } from '@/lib/admin';
 import { AdminDataTable } from './AdminDataTable';
-import JaFields, { type JaField } from './JaFields';
+import LangColumns from './LangColumns';
+import EditPage from './EditPage';
 import { langCols, LANG_COL_LABELS } from './langCols';
 import RichEditor from './RichEditor';
 import TagSelect from './TagSelect';
@@ -42,9 +43,9 @@ const toDraft = (a: ArticleEntry): Draft => ({
   content: a.content || '', content_en: a.content_en || '', content_ja: a.content_ja || '',
 });
 
-const ARTICLE_JA: JaField[] = [{ key: 'tag_ja', label: 'タグ' }, { key: 'title_ja', label: 'タイトル', area: true }, { key: 'subtitle_ja', label: 'サブタイトル', area: true }];
 
 /* 元信息字段：双语中英左右两栏；其余两列排布；日语折叠在底部 */
+/* 元信息字段：三语三栏（标题 / 副标题 / 分类），来源 / 日期 / 链接一行排在下方；正文在下方的富文本 Tab 里 */
 function ArticleFields({ draft, setDraft, idPrefix, tagOptions, tagEnOptions }: {
   draft: Draft;
   setDraft: (d: Draft) => void;
@@ -65,40 +66,50 @@ function ArticleFields({ draft, setDraft, idPrefix, tagOptions, tagEnOptions }: 
     </div>
   );
   return (
-    <>
-    <div className="grid gap-4 sm:grid-cols-2">
-      {field('title', '标题（中文）')}
-      {field('title_en', 'Title (English)', 'text', 'Appears on the English site once filled')}
-      {field('subtitle', '副标题（中文，可选）', 'text', '显示在标题下方')}
-      {field('subtitle_en', 'Subtitle (English, optional)')}
-      <div className="grid gap-2">
-        <Label>分类（中文）</Label>
-        <TagSelect
-          value={draft.tag}
-          onChange={(v) => setDraft({
-            ...draft, tag: v,
-            /* 选中已知分类且英文栏为空/仍是旧自动值时，自动带出英文名 */
-            tag_en: draft.tag_en && draft.tag_en !== (CAT_EN_MAP[draft.tag] || '')
-              ? draft.tag_en : (CAT_EN_MAP[v] || ''),
-          })}
-          options={tagOptions}
-        />
+    <div className="grid gap-4">
+      <LangColumns
+        zh={<>
+          {field('title', '标题')}
+          {field('subtitle', '副标题（可选）', 'text', '显示在标题下方')}
+          <div className="grid gap-2">
+            <Label>分类</Label>
+            <TagSelect
+              value={draft.tag}
+              onChange={(v) => setDraft({
+                ...draft, tag: v,
+                /* 选中已知分类且英文栏为空/仍是旧自动值时，自动带出英文名 */
+                tag_en: draft.tag_en && draft.tag_en !== (CAT_EN_MAP[draft.tag] || '')
+                  ? draft.tag_en : (CAT_EN_MAP[v] || ''),
+              })}
+              options={tagOptions}
+            />
+          </div>
+        </>}
+        en={<>
+          {field('title_en', 'Title', 'text', 'Appears on the English site once filled')}
+          {field('subtitle_en', 'Subtitle (optional)')}
+          <div className="grid gap-2">
+            <Label>Category</Label>
+            <TagSelect
+              value={draft.tag_en}
+              onChange={(v) => setDraft({ ...draft, tag_en: v })}
+              options={tagEnOptions}
+              placeholder="Shown on the English article list"
+            />
+          </div>
+        </>}
+        ja={<>
+          {field('title_ja', 'タイトル')}
+          {field('subtitle_ja', 'サブタイトル')}
+          {field('tag_ja', 'タグ')}
+        </>}
+      />
+      <div className="grid gap-4 md:grid-cols-3">
+        {field('source', '来源（如：公众号文章）')}
+        {field('date', '日期', 'date')}
+        {field('url', '原文链接（可选）', 'text', '填了正文时作为「原文」出处；没有正文时列表直接外链到这里')}
       </div>
-      <div className="grid gap-2">
-        <Label>Category (English)</Label>
-        <TagSelect
-          value={draft.tag_en}
-          onChange={(v) => setDraft({ ...draft, tag_en: v })}
-          options={tagEnOptions}
-          placeholder="Shown on the English article list"
-        />
-      </div>
-      {field('source', '来源（如：公众号文章）')}
-      {field('date', '日期', 'date')}
-      {field('url', '原文链接（可选）', 'text', '填了正文时作为「原文」出处；没有正文时列表直接外链到这里')}
     </div>
-    <JaFields draft={draft} setDraft={setDraft} idPrefix={idPrefix} fields={ARTICLE_JA} />
-    </>
   );
 }
 
@@ -140,25 +151,19 @@ function ArticleEditor({ article, tagOptions, tagEnOptions, onDone }: {
   const filled = (s: string) => s.replace(/<[^>]+>/g, '').trim().length > 0 || /<img/.test(s);
 
   return (
-    <div className="grid gap-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <Button variant="ghost" size="sm" onClick={() => onDone(false)}>
-          <ArrowLeft data-icon="inline-start" /> 返回列表
+    <EditPage
+      title={article ? '编辑文章' : '添加文章'}
+      onCancel={() => onDone(false)}
+      onSave={save}
+      busy={busy}
+      extra={article && (draft.content || draft.content_en || draft.content_ja) ? (
+        <Button variant="outline" size="sm" asChild>
+          <a href={`/articles/${article.key}`} target="_blank" rel="noopener">
+            <ExternalLink data-icon="inline-start" /> 预览
+          </a>
         </Button>
-        <h2 className="text-base font-semibold">{article ? '编辑文章' : '添加文章'}</h2>
-        <div className="ml-auto flex items-center gap-2">
-          {article && (draft.content || draft.content_en || draft.content_ja) && (
-            <Button variant="outline" size="sm" asChild>
-              <a href={`/articles/${article.key}`} target="_blank" rel="noopener">
-                <ExternalLink data-icon="inline-start" /> 预览
-              </a>
-            </Button>
-          )}
-          <Button variant="outline" size="sm" onClick={() => onDone(false)} disabled={busy}>取消</Button>
-          <Button size="sm" onClick={save} disabled={busy}>{busy ? '保存中…' : '保存'}</Button>
-        </div>
-      </div>
-
+      ) : null}
+    >
       <ArticleFields draft={draft} setDraft={setDraft} idPrefix="a-ed" tagOptions={tagOptions} tagEnOptions={tagEnOptions} />
 
       <div className="grid gap-2">
@@ -184,12 +189,7 @@ function ArticleEditor({ article, tagOptions, tagEnOptions, onDone }: {
           </TabsContent>
         </Tabs>
       </div>
-
-      <div className="flex justify-end gap-2 border-t pt-4">
-        <Button variant="outline" onClick={() => onDone(false)} disabled={busy}>取消</Button>
-        <Button onClick={save} disabled={busy}>{busy ? '保存中…' : '保存'}</Button>
-      </div>
-    </div>
+    </EditPage>
   );
 }
 

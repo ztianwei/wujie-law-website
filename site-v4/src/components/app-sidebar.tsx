@@ -17,7 +17,7 @@ import {
   SidebarRail,
 } from '@/components/ui/sidebar';
 
-export type Section = 'home' | 'sections' | 'videos' | 'articles' | 'qa' | 'cases' | 'media' | 'quotes' | 'questions' | 'consults' | 'users';
+export type Section = 'home' | 'sections' | 'practice' | 'videos' | 'articles' | 'qa' | 'cases' | 'media' | 'quotes' | 'questions' | 'consults' | 'users';
 
 export const DEFAULT_SECTION: Section = 'cases';
 
@@ -25,7 +25,8 @@ export const DEFAULT_SECTION: Section = 'cases';
 export const SECTION_PATH: Record<Section, string[]> = {
   home: ['首页'],
   sections: ['业务范围'],
-  cases: ['主要业绩'],
+  practice: ['主要业绩', '顾问客户'],
+  cases: ['主要业绩', '业绩列表'],
   media: ['采访集锦'],
   articles: ['文章观点'],
   quotes: ['武婕语录'],
@@ -44,7 +45,14 @@ type NavDef =
 const NAV: NavDef[] = [
   { key: 'home', label: '首页', icon: <House /> },
   { key: 'sections', label: '业务范围', icon: <UserRound /> },
-  { key: 'cases', label: '主要业绩', icon: <Briefcase /> },
+  {
+    label: '主要业绩',
+    icon: <Briefcase />,
+    children: [
+      { key: 'practice', label: '顾问客户' },
+      { key: 'cases', label: '业绩列表' },
+    ],
+  },
   { key: 'media', label: '采访集锦', icon: <Newspaper /> },
   { key: 'articles', label: '文章观点', icon: <FileText /> },
   { key: 'quotes', label: '武婕语录', icon: <Quote /> },

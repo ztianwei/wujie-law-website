@@ -16,6 +16,7 @@ import {
 import { api, useCol, QA_CATS, CAT_EN_MAP, type ConsultEntry, type QaEntry } from '@/lib/admin';
 import { AdminDataTable } from './AdminDataTable';
 import { QaFields, emptyQaDraft, type QaDraft } from './QaPanel';
+import EditPage from './EditPage';
 
 const fmtTime = (ts: string) => {
   try {
@@ -131,6 +132,20 @@ export default function ConsultsPanel({ type = 'consult' }: { type?: 'consult' |
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isQuestion]);
 
+  if (collecting) {
+    return (
+      <EditPage title="收录为问答" onCancel={() => setCollecting(null)} onSave={saveCollect} busy={busy} saveLabel="收录">
+        <QaFields
+          draft={qaDraft}
+          setDraft={setQaDraft}
+          idPrefix="collect"
+          catOptions={catOptions}
+          catEnOptions={catEnOptions}
+        />
+      </EditPage>
+    );
+  }
+
   return (
     <div className="grid gap-4">
       {loading ? (
@@ -178,22 +193,6 @@ export default function ConsultsPanel({ type = 'consult' }: { type?: 'consult' |
         </DialogContent>
       </Dialog>
 
-      <Dialog open={!!collecting} onOpenChange={(o) => !o && setCollecting(null)}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-3xl">
-          <DialogHeader><DialogTitle>收录为问答</DialogTitle></DialogHeader>
-          <QaFields
-            draft={qaDraft}
-            setDraft={setQaDraft}
-            idPrefix="collect"
-            catOptions={catOptions}
-            catEnOptions={catEnOptions}
-          />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setCollecting(null)}>取消</Button>
-            <Button onClick={saveCollect} disabled={busy}>收录</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
       <AlertDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
         <AlertDialogContent>

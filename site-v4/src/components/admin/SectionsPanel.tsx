@@ -9,7 +9,6 @@ import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -22,9 +21,9 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { api, useCol, type SectionEntry } from '@/lib/admin';
 import { AdminDataTable } from './AdminDataTable';
-import JaFields, { type JaField } from './JaFields';
 import { langCols, LANG_COL_LABELS } from './langCols';
 import CoverPicker from './CoverPicker';
+import EditPage from './EditPage';
 
 type SecType = SectionEntry['type'];
 
@@ -64,8 +63,15 @@ type Draft = {
 };
 const emptyBase: Draft = { type: 'para', heading: '', heading_en: '', heading_ja: '', body: '', body_en: '', body_ja: '', image: '' };
 
-const SECTION_JA: JaField[] = [{ key: 'heading_ja', label: '小見出し' }, { key: 'body_ja', label: '本文', area: true }];
+type Lang = 'zh' | 'en' | 'ja';
+const LANGS: { lang: Lang; name: string; hk: 'heading' | 'heading_en' | 'heading_ja'; bk: 'body' | 'body_en' | 'body_ja' }[] = [
+  { lang: 'zh', name: '中文', hk: 'heading', bk: 'body' },
+  { lang: 'en', name: 'English', hk: 'heading_en', bk: 'body_en' },
+  { lang: 'ja', name: '日本語', hk: 'heading_ja', bk: 'body_ja' },
+];
 
+/* 三种语言并排成三栏（中 / 英 / 日），每栏自上而下是小标题 + 正文，
+ * 对照翻译时一眼能看全。日语不再折叠到底部的 JaFields 里。 */
 function SectionFields({ draft, setDraft, idPrefix }: {
   draft: Draft;
   setDraft: (d: Draft) => void;
@@ -75,61 +81,57 @@ function SectionFields({ draft, setDraft, idPrefix }: {
   const isImage = draft.type === 'image';
   /* tags 嵌在首页既有标签里，标题不参与渲染，只作后台识别名 */
   const isTags = draft.type === 'tags';
-  const headingLabel = isImage ? '图片说明（中文）'
-    : isTags ? '区块名称（仅后台列表显示，不出现在页面上）'
-    : '小标题（中文，留空则不显示标题）';
-  const headingLabelEn = isImage ? 'Caption (English)'
-    : isTags ? 'Name (admin only)'
-    : 'Heading (English)';
-  /* flex 而非 grid：两栏内容长度不同，grid 的 stretch 会把 label 行也拉高、上下错位 */
-  const area = (k: 'body' | 'body_en', label: string) => (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={`${idPrefix}-${k}`}>{label}</Label>
-      <Textarea
-        id={`${idPrefix}-${k}`}
-        className="min-h-48 flex-1 font-mono text-xs leading-relaxed"
-        placeholder={meta.placeholder}
-        value={draft[k]}
-        onChange={(e) => setDraft({ ...draft, [k]: e.target.value })}
-      />
-    </div>
-  );
+  const headingLabel: Record<Lang, string> = isImage
+    ? { zh: '图片说明', en: 'Caption', ja: '画像の説明' }
+    : isTags
+      ? { zh: '区块名称（仅后台显示）', en: 'Name (admin only)', ja: '名称（管理画面のみ）' }
+      : { zh: '小标题（留空则不显示标题）', en: 'Heading', ja: '小見出し' };
+  const bodyLabel: Record<Lang, string> = { zh: '正文', en: 'Body', ja: '本文' };
   return (
-    <>
     <div className="grid gap-4">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-2">
-          <Label>区块类型</Label>
-          <Select value={draft.type} onValueChange={(v) => setDraft({ ...draft, type: v as SecType })}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          <p className="text-xs text-muted-foreground">{meta.hint}</p>
-        </div>
-        <div />
-        <div className="grid gap-2">
-          <Label htmlFor={`${idPrefix}-h`}>{headingLabel}</Label>
-          <Input
-            id={`${idPrefix}-h`}
-            value={draft.heading}
-            onChange={(e) => setDraft({ ...draft, heading: e.target.value })}
-          />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor={`${idPrefix}-he`}>{headingLabelEn}</Label>
-          <Input
-            id={`${idPrefix}-he`}
-            value={draft.heading_en}
-            onChange={(e) => setDraft({ ...draft, heading_en: e.target.value })}
-          />
-        </div>
+      <div className="grid gap-2 sm:max-w-sm">
+        <Label>区块类型</Label>
+        <Select value={draft.type} onValueChange={(v) => setDraft({ ...draft, type: v as SecType })}>
+          <SelectTrigger><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <p className="text-xs text-muted-foreground">{meta.hint}</p>
+      </div>
+
+      {/* flex 列而非 grid 行：三栏内容长度不同，grid 的 stretch 会把 label 行拉高、上下错位 */}
+      <div className="grid gap-4 md:grid-cols-3">
+        {LANGS.map(({ lang, name, hk, bk }) => (
+          <div key={lang} className="flex flex-col gap-3 rounded-lg border bg-muted/30 p-3">
+            <div className="text-sm font-medium">{name}</div>
+            <div className="grid gap-2">
+              <Label htmlFor={`${idPrefix}-${hk}`}>{headingLabel[lang]}</Label>
+              <Input
+                id={`${idPrefix}-${hk}`}
+                value={draft[hk]}
+                onChange={(e) => setDraft({ ...draft, [hk]: e.target.value })}
+              />
+            </div>
+            {!isImage && (
+              <div className="flex flex-1 flex-col gap-2">
+                <Label htmlFor={`${idPrefix}-${bk}`}>{bodyLabel[lang]}</Label>
+                <Textarea
+                  id={`${idPrefix}-${bk}`}
+                  className="min-h-80 flex-1 font-mono text-xs leading-relaxed"
+                  placeholder={lang === 'zh' ? meta.placeholder : undefined}
+                  value={draft[bk]}
+                  onChange={(e) => setDraft({ ...draft, [bk]: e.target.value })}
+                />
+              </div>
+            )}
+          </div>
+        ))}
       </div>
 
       {isImage ? (
         <div className="grid gap-2">
-          <Label>图片（中英文共用）</Label>
+          <Label>图片（三种语言共用）</Label>
           <CoverPicker
             current={draft.body}
             image={draft.image}
@@ -147,17 +149,11 @@ function SectionFields({ draft, setDraft, idPrefix }: {
           />
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {area('body', '正文（中文）')}
-          {area('body_en', 'Body (English)')}
-        </div>
+        <p className="text-xs text-muted-foreground">
+          某一栏正文留空，该语言的页面就不显示这个区块。
+        </p>
       )}
-      <p className="text-xs text-muted-foreground">
-        某一侧留空，该语言的页面就不显示这个区块。
-      </p>
     </div>
-    <JaFields draft={draft} setDraft={setDraft} idPrefix={idPrefix} fields={SECTION_JA} />
-    </>
   );
 }
 
@@ -274,6 +270,22 @@ export default function SectionsPanel({ page, title, defaultType = 'para' }: {
     );
   }, []);
 
+  if (addOpen) {
+    return (
+      <EditPage title="添加区块" onCancel={() => setAddOpen(false)} onSave={add} busy={busy} saveLabel="添加">
+        <SectionFields draft={draft} setDraft={setDraft} idPrefix="sec-add" />
+      </EditPage>
+    );
+  }
+
+  if (editing) {
+    return (
+      <EditPage title="编辑区块" onCancel={() => setEditing(null)} onSave={saveEdit} busy={busy} saveLabel="保存">
+        <SectionFields draft={eDraft} setDraft={setEDraft} idPrefix="sec-edit" />
+      </EditPage>
+    );
+  }
+
   return (
     <div className="grid gap-4">
       <p className="text-sm text-muted-foreground">
@@ -299,27 +311,7 @@ export default function SectionsPanel({ page, title, defaultType = 'para' }: {
         />
       )}
 
-      <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-4xl">
-          <DialogHeader><DialogTitle>添加区块</DialogTitle></DialogHeader>
-          <SectionFields draft={draft} setDraft={setDraft} idPrefix="sec-add" />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setAddOpen(false)}>取消</Button>
-            <Button onClick={add} disabled={busy}>添加</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
-      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-4xl">
-          <DialogHeader><DialogTitle>编辑区块</DialogTitle></DialogHeader>
-          <SectionFields draft={eDraft} setDraft={setEDraft} idPrefix="sec-edit" />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setEditing(null)}>取消</Button>
-            <Button onClick={saveEdit} disabled={busy}>保存</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
       <AlertDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
         <AlertDialogContent>

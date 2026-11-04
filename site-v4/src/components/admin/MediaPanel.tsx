@@ -8,7 +8,6 @@ import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -21,7 +20,8 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { api, useCol, type MediaEntry, type MediaTheme } from '@/lib/admin';
 import { AdminDataTable } from './AdminDataTable';
-import JaFields, { type JaField } from './JaFields';
+import LangColumns from './LangColumns';
+import EditPage from './EditPage';
 import { langCols, LANG_COL_LABELS } from './langCols';
 import CoverPicker from './CoverPicker';
 
@@ -30,55 +30,49 @@ import CoverPicker from './CoverPicker';
 type ThemeDraft = { name: string; name_en: string; name_ja: string; intro: string; intro_en: string; intro_ja: string };
 const emptyTheme: ThemeDraft = { name: '', name_en: '', name_ja: '', intro: '', intro_en: '', intro_ja: '' };
 
-const THEME_JA: JaField[] = [{ key: 'name_ja', label: 'テーマ名' }, { key: 'intro_ja', label: '紹介', area: true }];
 
 function ThemeFields({ draft, setDraft, idPrefix }: {
   draft: ThemeDraft;
   setDraft: (d: ThemeDraft) => void;
   idPrefix: string;
 }) {
-  return (
-    <>
-    <div className="grid gap-4 sm:grid-cols-2">
-      <div className="grid gap-2">
-        <Label htmlFor={`${idPrefix}-name`}>主题名称（中文）</Label>
-        <Input
-          id={`${idPrefix}-name`}
-          placeholder="如：「以房养老」骗局公益法律援助"
-          value={draft.name}
-          onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-        />
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor={`${idPrefix}-name-en`}>Theme (English)</Label>
-        <Input
-          id={`${idPrefix}-name-en`}
-          placeholder="Shown as the section heading on the English site"
-          value={draft.name_en}
-          onChange={(e) => setDraft({ ...draft, name_en: e.target.value })}
-        />
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor={`${idPrefix}-intro`}>主题简介（中文，可选）</Label>
-        <Textarea
-          id={`${idPrefix}-intro`}
-          className="min-h-24"
-          value={draft.intro}
-          onChange={(e) => setDraft({ ...draft, intro: e.target.value })}
-        />
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor={`${idPrefix}-intro-en`}>Intro (English)</Label>
-        <Textarea
-          id={`${idPrefix}-intro-en`}
-          className="min-h-24"
-          value={draft.intro_en}
-          onChange={(e) => setDraft({ ...draft, intro_en: e.target.value })}
-        />
-      </div>
+  const field = (k: 'name' | 'name_en' | 'name_ja', label: string, placeholder = '') => (
+    <div className="grid gap-2">
+      <Label htmlFor={`${idPrefix}-${k}`}>{label}</Label>
+      <Input
+        id={`${idPrefix}-${k}`}
+        placeholder={placeholder}
+        value={draft[k]}
+        onChange={(e) => setDraft({ ...draft, [k]: e.target.value })}
+      />
     </div>
-    <JaFields draft={draft} setDraft={setDraft} idPrefix={idPrefix} fields={THEME_JA} />
-    </>
+  );
+  const area = (k: 'intro' | 'intro_en' | 'intro_ja', label: string) => (
+    <div className="grid gap-2">
+      <Label htmlFor={`${idPrefix}-${k}`}>{label}</Label>
+      <Textarea
+        id={`${idPrefix}-${k}`}
+        className="min-h-32"
+        value={draft[k]}
+        onChange={(e) => setDraft({ ...draft, [k]: e.target.value })}
+      />
+    </div>
+  );
+  return (
+    <LangColumns
+      zh={<>
+        {field('name', '主题名称', '如：「以房养老」骗局公益法律援助')}
+        {area('intro', '主题简介（可选）')}
+      </>}
+      en={<>
+        {field('name_en', 'Theme', 'Shown as the section heading on the English site')}
+        {area('intro_en', 'Intro')}
+      </>}
+      ja={<>
+        {field('name_ja', 'テーマ名')}
+        {area('intro_ja', '紹介')}
+      </>}
+    />
   );
 }
 
@@ -98,7 +92,6 @@ const empty: Draft = {
 
 const NO_THEME = '__none__';
 
-const MEDIA_JA: JaField[] = [{ key: 'year_ja', label: '年' }, { key: 'title_ja', label: 'タイトル' }, { key: 'desc_ja', label: '説明', area: true }];
 
 function MediaFields({ draft, setDraft, idPrefix, current, themes }: {
   draft: Draft;
@@ -118,19 +111,18 @@ function MediaFields({ draft, setDraft, idPrefix, current, themes }: {
       />
     </div>
   );
-  const area = (k: 'desc' | 'desc_en', label: string) => (
+  const area = (k: 'desc' | 'desc_en' | 'desc_ja', label: string) => (
     <div className="grid gap-2">
       <Label htmlFor={`${idPrefix}-${k}`}>{label}</Label>
       <Textarea
         id={`${idPrefix}-${k}`}
-        className="min-h-20"
+        className="min-h-28"
         value={draft[k]}
         onChange={(e) => setDraft({ ...draft, [k]: e.target.value })}
       />
     </div>
   );
   return (
-    <>
     <div className="grid gap-4">
       <div className="grid gap-2">
         <Label>所属主题</Label>
@@ -145,15 +137,28 @@ function MediaFields({ draft, setDraft, idPrefix, current, themes }: {
           </SelectContent>
         </Select>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {field('year', '年份标签（中文）', '如：2017 / 追踪')}
-        {field('year_en', 'Year (English)', 'e.g. 2017 / Ongoing')}
-        {field('title', '标题（中文）')}
-        {field('title_en', 'Title (English)', 'Appears on the English site once filled')}
-        {area('desc', '描述（中文）')}
-        {area('desc_en', 'Description (English)')}
+      <LangColumns
+        zh={<>
+          {field('year', '年份标签', '如：2017 / 追踪')}
+          {field('title', '标题')}
+          {area('desc', '描述')}
+        </>}
+        en={<>
+          {field('year_en', 'Year', 'e.g. 2017 / Ongoing')}
+          {field('title_en', 'Title', 'Appears on the English site once filled')}
+          {area('desc_en', 'Description')}
+        </>}
+        ja={<>
+          {field('year_ja', '年')}
+          {field('title_ja', 'タイトル')}
+          {area('desc_ja', '説明')}
+        </>}
+        hint="英文 / 日文标题留空时，该语言的页面不显示这条报道。"
+      />
+      <div className="grid gap-4 md:grid-cols-3">
+        {field('url', '外部链接（可选）', '报道原文地址，填写后标题可点击跳转')}
+        {field('caption', '图注（可选，中文，显示在配图下方）')}
       </div>
-      {field('url', '外部链接（可选）', '报道原文地址，填写后标题可点击跳转')}
       <div className="grid gap-2">
         <Label>配图（可选，横版）</Label>
         <CoverPicker
@@ -164,10 +169,7 @@ function MediaFields({ draft, setDraft, idPrefix, current, themes }: {
           widthClass="w-56"
         />
       </div>
-      {field('caption', '图注（可选，中文，显示在配图下方）')}
     </div>
-    <JaFields draft={draft} setDraft={setDraft} idPrefix={idPrefix} fields={MEDIA_JA} />
-    </>
   );
 }
 
@@ -355,6 +357,38 @@ export default function MediaPanel() {
     );
   }, []);
 
+  if (themeAddOpen) {
+    return (
+      <EditPage title="添加主题" onCancel={() => setThemeAddOpen(false)} onSave={addTheme} busy={busy} saveLabel="添加">
+        <ThemeFields draft={themeDraft} setDraft={setThemeDraft} idPrefix="t-add" />
+      </EditPage>
+    );
+  }
+
+  if (themeEditing) {
+    return (
+      <EditPage title="编辑主题" onCancel={() => setThemeEditing(null)} onSave={saveTheme} busy={busy} saveLabel="保存">
+        <ThemeFields draft={themeEDraft} setDraft={setThemeEDraft} idPrefix="t-edit" />
+      </EditPage>
+    );
+  }
+
+  if (addOpen) {
+    return (
+      <EditPage title="添加报道" onCancel={() => setAddOpen(false)} onSave={add} busy={busy} saveLabel="添加">
+        <MediaFields draft={draft} setDraft={setDraft} idPrefix="m-add" themes={themes} />
+      </EditPage>
+    );
+  }
+
+  if (editing) {
+    return (
+      <EditPage title="编辑报道" onCancel={() => setEditing(null)} onSave={saveEdit} busy={busy} saveLabel="保存">
+        <MediaFields draft={eDraft} setDraft={setEDraft} idPrefix="m-edit" current={editing?.img} themes={themes} />
+      </EditPage>
+    );
+  }
+
   return (
     <div className="grid gap-8">
       <div className="grid gap-3">
@@ -404,27 +438,7 @@ export default function MediaPanel() {
       </div>
 
       {/* 主题弹窗 */}
-      <Dialog open={themeAddOpen} onOpenChange={setThemeAddOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
-          <DialogHeader><DialogTitle>添加主题</DialogTitle></DialogHeader>
-          <ThemeFields draft={themeDraft} setDraft={setThemeDraft} idPrefix="t-add" />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setThemeAddOpen(false)}>取消</Button>
-            <Button onClick={addTheme} disabled={busy}>添加</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
-      <Dialog open={!!themeEditing} onOpenChange={(o) => !o && setThemeEditing(null)}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
-          <DialogHeader><DialogTitle>编辑主题</DialogTitle></DialogHeader>
-          <ThemeFields draft={themeEDraft} setDraft={setThemeEDraft} idPrefix="t-edit" />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setThemeEditing(null)}>取消</Button>
-            <Button onClick={saveTheme} disabled={busy}>保存</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
       <AlertDialog open={!!themeDeleting} onOpenChange={(o) => !o && setThemeDeleting(null)}>
         <AlertDialogContent>
@@ -452,27 +466,7 @@ export default function MediaPanel() {
       </AlertDialog>
 
       {/* 条目弹窗 */}
-      <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
-          <DialogHeader><DialogTitle>添加报道</DialogTitle></DialogHeader>
-          <MediaFields draft={draft} setDraft={setDraft} idPrefix="m-add" themes={themes} />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setAddOpen(false)}>取消</Button>
-            <Button onClick={add} disabled={busy}>添加</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
-      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
-          <DialogHeader><DialogTitle>编辑报道</DialogTitle></DialogHeader>
-          <MediaFields draft={eDraft} setDraft={setEDraft} idPrefix="m-edit" current={editing?.img} themes={themes} />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setEditing(null)}>取消</Button>
-            <Button onClick={saveEdit} disabled={busy}>保存</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
       <AlertDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
         <AlertDialogContent>

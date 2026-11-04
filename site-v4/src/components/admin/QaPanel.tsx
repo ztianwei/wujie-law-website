@@ -7,16 +7,17 @@ import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { api, useCol, QA_CATS, CAT_EN_MAP, type QaEntry } from '@/lib/admin';
 import { AdminDataTable } from './AdminDataTable';
-import JaFields, { type JaField } from './JaFields';
+import LangColumns from './LangColumns';
+import EditPage from './EditPage';
 import { langCols, LANG_COL_LABELS } from './langCols';
 import TagSelect from './TagSelect';
 
@@ -26,7 +27,6 @@ type Draft = QaDraft;
 const empty = emptyQaDraft;
 
 /* 双语字段中英左右两栏：分类|英文分类、问题|英文问题、回答|英文回答（客户提问「收录为问答」也复用） */
-export const QA_JA: JaField[] = [{ key: 'cat_ja', label: '分類' }, { key: 'q_ja', label: '質問', area: true }, { key: 'a_ja', label: '回答', area: true }];
 
 export function QaFields({ draft, setDraft, idPrefix, catOptions, catEnOptions }: {
   draft: Draft;
@@ -35,12 +35,12 @@ export function QaFields({ draft, setDraft, idPrefix, catOptions, catEnOptions }
   catOptions: string[];
   catEnOptions: string[];
 }) {
-  const area = (k: 'q' | 'a' | 'q_en' | 'a_en', label: string, tall = false, placeholder = '') => (
+  const area = (k: 'q' | 'a' | 'q_en' | 'a_en' | 'q_ja' | 'a_ja', label: string, tall = false, placeholder = '') => (
     <div className="grid gap-2">
       <Label htmlFor={`${idPrefix}-${k}`}>{label}</Label>
       <Textarea
         id={`${idPrefix}-${k}`}
-        className={tall ? 'min-h-32' : 'min-h-16'}
+        className={tall ? 'min-h-48' : 'min-h-20'}
         placeholder={placeholder}
         value={draft[k]}
         onChange={(e) => setDraft({ ...draft, [k]: e.target.value })}
@@ -48,11 +48,10 @@ export function QaFields({ draft, setDraft, idPrefix, catOptions, catEnOptions }
     </div>
   );
   return (
-    <>
-    <div className="grid gap-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+    <LangColumns
+      zh={<>
         <div className="grid gap-2">
-          <Label>分类（中文）</Label>
+          <Label>分类</Label>
           <TagSelect
             value={draft.cat}
             onChange={(v) => setDraft({
@@ -64,8 +63,12 @@ export function QaFields({ draft, setDraft, idPrefix, catOptions, catEnOptions }
             options={catOptions}
           />
         </div>
+        {area('q', '问题')}
+        {area('a', '回答', true)}
+      </>}
+      en={<>
         <div className="grid gap-2">
-          <Label>Category (English)</Label>
+          <Label>Category</Label>
           <TagSelect
             value={draft.cat_en}
             onChange={(v) => setDraft({ ...draft, cat_en: v })}
@@ -73,14 +76,23 @@ export function QaFields({ draft, setDraft, idPrefix, catOptions, catEnOptions }
             placeholder="Shown as the filter chip on the English site"
           />
         </div>
-        {area('q', '问题（中文）')}
-        {area('q_en', 'Question (English)', false, 'Appears on the English site when both English fields are filled')}
-        {area('a', '回答（中文）', true)}
-        {area('a_en', 'Answer (English)', true)}
-      </div>
-    </div>
-    <JaFields draft={draft} setDraft={setDraft} idPrefix={idPrefix} fields={QA_JA} />
-    </>
+        {area('q_en', 'Question', false, 'Appears on the English site when both English fields are filled')}
+        {area('a_en', 'Answer', true)}
+      </>}
+      ja={<>
+        <div className="grid gap-2">
+          <Label htmlFor={`${idPrefix}-cat_ja`}>分類</Label>
+          <Input
+            id={`${idPrefix}-cat_ja`}
+            value={draft.cat_ja}
+            onChange={(e) => setDraft({ ...draft, cat_ja: e.target.value })}
+          />
+        </div>
+        {area('q_ja', '質問')}
+        {area('a_ja', '回答', true)}
+      </>}
+      hint="英文 / 日文的问题和回答都填了，该语言页面才显示这条。"
+    />
   );
 }
 
@@ -169,6 +181,22 @@ export default function QaPanel() {
     );
   }, []);
 
+  if (addOpen) {
+    return (
+      <EditPage title="添加问答" onCancel={() => setAddOpen(false)} onSave={add} busy={busy} saveLabel="添加">
+        <QaFields draft={draft} setDraft={setDraft} idPrefix="q-add" catOptions={catOptions} catEnOptions={catEnOptions} />
+      </EditPage>
+    );
+  }
+
+  if (editing) {
+    return (
+      <EditPage title="编辑问答" onCancel={() => setEditing(null)} onSave={saveEdit} busy={busy} saveLabel="保存">
+        <QaFields draft={eDraft} setDraft={setEDraft} idPrefix="q-edit" catOptions={catOptions} catEnOptions={catEnOptions} />
+      </EditPage>
+    );
+  }
+
   return (
     <div className="grid gap-4">
       {loading ? (
@@ -191,27 +219,7 @@ export default function QaPanel() {
         />
       )}
 
-      <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-3xl">
-          <DialogHeader><DialogTitle>添加问答</DialogTitle></DialogHeader>
-          <QaFields draft={draft} setDraft={setDraft} idPrefix="q-add" catOptions={catOptions} catEnOptions={catEnOptions} />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setAddOpen(false)}>取消</Button>
-            <Button onClick={add} disabled={busy}>添加</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
-      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-3xl">
-          <DialogHeader><DialogTitle>编辑问答</DialogTitle></DialogHeader>
-          <QaFields draft={eDraft} setDraft={setEDraft} idPrefix="q-edit" catOptions={catOptions} catEnOptions={catEnOptions} />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setEditing(null)}>取消</Button>
-            <Button onClick={saveEdit} disabled={busy}>保存</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
       <AlertDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
         <AlertDialogContent>

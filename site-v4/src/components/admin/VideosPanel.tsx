@@ -6,7 +6,6 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -20,6 +19,8 @@ import { api, useCol, type VideoEntry } from '@/lib/admin';
 import { AdminDataTable } from './AdminDataTable';
 import { langCols, LANG_COL_LABELS } from './langCols';
 import CoverPicker from './CoverPicker';
+import LangColumns from './LangColumns';
+import EditPage from './EditPage';
 
 /* 视频板块预置项 */
 const VIDEO_SECTIONS = ['专业内容', '律师感悟'];
@@ -166,6 +167,105 @@ export default function VideosPanel() {
     );
   }, [refresh]);
 
+  if (addOpen) {
+    return (
+      <EditPage title="添加视频" onCancel={() => setAddOpen(false)} onSave={add} busy={busy} saveLabel="添加">
+        <div className="grid gap-4">
+          <div className="grid gap-2">
+            <Label htmlFor="v-share">抖音分享文本（App 里「分享 → 复制链接」后整段粘贴）</Label>
+            <Textarea
+              id="v-share"
+              value={share}
+              onChange={(e) => setShare(e.target.value)}
+              placeholder="例：8.88 复制打开抖音，看看【武婕律师的作品】标题…… https://v.douyin.com/xxxx/"
+            />
+          </div>
+          <LangColumns
+            zh={
+              <div className="grid gap-2">
+                <Label htmlFor="v-title">标题（留空则自动解析）</Label>
+                <Input id="v-title" value={title} onChange={(e) => setTitle(e.target.value)} />
+              </div>
+            }
+            en={
+              <div className="grid gap-2">
+                <Label htmlFor="v-title-en">Title</Label>
+                <Input id="v-title-en" placeholder="Appears on the English site once filled" value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
+              </div>
+            }
+            ja={
+              <div className="grid gap-2">
+                <Label htmlFor="v-title-ja">タイトル</Label>
+                <Input id="v-title-ja" placeholder="入力すると日本語版に表示されます" value={titleJa} onChange={(e) => setTitleJa(e.target.value)} />
+              </div>
+            }
+          />
+          <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid gap-2">
+              <Label htmlFor="v-wx">微信视频号链接（可选）</Label>
+              <Input id="v-wx" placeholder="微信内打开时跳视频号，其他环境仍跳抖音" value={wxHref} onChange={(e) => setWxHref(e.target.value)} />
+            </div>
+            <div className="grid gap-2">
+              <Label>板块</Label>
+              <SectionSelect value={section} onChange={setSection} idPrefix="v-add" />
+            </div>
+          </div>
+          <div className="grid gap-2">
+            <Label>封面图片（竖版）</Label>
+            <CoverPicker image={image} onChange={setImage} />
+          </div>
+        </div>
+      </EditPage>
+    );
+  }
+
+  if (editing) {
+    return (
+      <EditPage title="编辑视频" onCancel={() => setEditing(null)} onSave={saveEdit} busy={busy}>
+        <div className="grid gap-4">
+          <LangColumns
+            zh={
+              <div className="grid gap-2">
+                <Label htmlFor="ve-title">标题</Label>
+                <Input id="ve-title" value={eTitle} onChange={(e) => setETitle(e.target.value)} />
+              </div>
+            }
+            en={
+              <div className="grid gap-2">
+                <Label htmlFor="ve-title-en">Title</Label>
+                <Input id="ve-title-en" placeholder="Appears on the English site once filled" value={eTitleEn} onChange={(e) => setETitleEn(e.target.value)} />
+              </div>
+            }
+            ja={
+              <div className="grid gap-2">
+                <Label htmlFor="ve-title-ja">タイトル</Label>
+                <Input id="ve-title-ja" placeholder="入力すると日本語版に表示されます" value={eTitleJa} onChange={(e) => setETitleJa(e.target.value)} />
+              </div>
+            }
+          />
+          <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid gap-2">
+              <Label htmlFor="ve-href">抖音链接</Label>
+              <Input id="ve-href" value={eHref} onChange={(e) => setEHref(e.target.value)} />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="ve-wx">微信视频号链接（可选）</Label>
+              <Input id="ve-wx" placeholder="微信内打开时跳视频号，其他环境仍跳抖音" value={eWxHref} onChange={(e) => setEWxHref(e.target.value)} />
+            </div>
+            <div className="grid gap-2">
+              <Label>板块</Label>
+              <SectionSelect value={eSection} onChange={setESection} idPrefix="v-edit" />
+            </div>
+          </div>
+          <div className="grid gap-2">
+            <Label>封面</Label>
+            <CoverPicker current={editing.cover} image={eImage} onChange={setEImage} />
+          </div>
+        </div>
+      </EditPage>
+    );
+  }
+
   return (
     <div className="grid gap-4">
       {loading ? (
@@ -188,94 +288,6 @@ export default function VideosPanel() {
         />
       )}
 
-      <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="sm:max-w-xl">
-          <DialogHeader><DialogTitle>添加视频</DialogTitle></DialogHeader>
-          <div className="grid gap-4">
-            <div className="grid gap-2">
-              <Label htmlFor="v-share">抖音分享文本（App 里「分享 → 复制链接」后整段粘贴）</Label>
-              <Textarea
-                id="v-share"
-                value={share}
-                onChange={(e) => setShare(e.target.value)}
-                placeholder="例：8.88 复制打开抖音，看看【武婕律师的作品】标题…… https://v.douyin.com/xxxx/"
-              />
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="grid gap-2">
-                <Label htmlFor="v-title">标题（留空则自动解析）</Label>
-                <Input id="v-title" value={title} onChange={(e) => setTitle(e.target.value)} />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="v-title-en">Title (English)</Label>
-                <Input id="v-title-en" placeholder="Appears on the English site once filled" value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="v-title-ja">タイトル（日本語）</Label>
-                <Input id="v-title-ja" placeholder="入力すると日本語版に表示されます" value={titleJa} onChange={(e) => setTitleJa(e.target.value)} />
-              </div>
-            </div>
-            <div className="grid gap-2">
-              <Label>板块</Label>
-              <SectionSelect value={section} onChange={setSection} idPrefix="v-add" />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="v-wx">微信视频号链接（可选）</Label>
-              <Input id="v-wx" placeholder="微信内打开时跳视频号，其他环境仍跳抖音" value={wxHref} onChange={(e) => setWxHref(e.target.value)} />
-            </div>
-            <div className="grid gap-2">
-              <Label>封面图片（竖版）</Label>
-              <CoverPicker image={image} onChange={setImage} />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setAddOpen(false)}>取消</Button>
-            <Button onClick={add} disabled={busy}>添加</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="sm:max-w-xl">
-          <DialogHeader><DialogTitle>编辑视频</DialogTitle></DialogHeader>
-          <div className="grid gap-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="grid gap-2">
-                <Label htmlFor="ve-title">标题（中文）</Label>
-                <Input id="ve-title" value={eTitle} onChange={(e) => setETitle(e.target.value)} />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="ve-title-en">Title (English)</Label>
-                <Input id="ve-title-en" placeholder="Appears on the English site once filled" value={eTitleEn} onChange={(e) => setETitleEn(e.target.value)} />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="ve-title-ja">タイトル（日本語）</Label>
-                <Input id="ve-title-ja" placeholder="入力すると日本語版に表示されます" value={eTitleJa} onChange={(e) => setETitleJa(e.target.value)} />
-              </div>
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="ve-href">抖音链接</Label>
-              <Input id="ve-href" value={eHref} onChange={(e) => setEHref(e.target.value)} />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="ve-wx">微信视频号链接（可选）</Label>
-              <Input id="ve-wx" placeholder="微信内打开时跳视频号，其他环境仍跳抖音" value={eWxHref} onChange={(e) => setEWxHref(e.target.value)} />
-            </div>
-            <div className="grid gap-2">
-              <Label>板块</Label>
-              <SectionSelect value={eSection} onChange={setESection} idPrefix="v-edit" />
-            </div>
-            <div className="grid gap-2">
-              <Label>封面</Label>
-              <CoverPicker current={editing?.cover} image={eImage} onChange={setEImage} />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setEditing(null)}>取消</Button>
-            <Button onClick={saveEdit} disabled={busy}>保存</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
       <AlertDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
         <AlertDialogContent>

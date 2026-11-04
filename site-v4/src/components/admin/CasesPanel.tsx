@@ -7,7 +7,6 @@ import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -17,7 +16,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { api, useCol, type CaseEntry } from '@/lib/admin';
 import { AdminDataTable } from './AdminDataTable';
-import JaFields, { type JaField } from './JaFields';
+import LangColumns from './LangColumns';
+import EditPage from './EditPage';
 import { langCols, LANG_COL_LABELS } from './langCols';
 import TagSelect from './TagSelect';
 
@@ -52,7 +52,6 @@ const empty: Draft = {
 };
 
 /* 选中已有分类时，自动带出该分类既有的英文名 */
-const CASE_JA: JaField[] = [{ key: 'cat_ja', label: '分類' }, { key: 'sub_ja', label: 'サブ分類' }, { key: 'name_ja', label: '事件名', area: true }, { key: 'result_ja', label: '結果', area: true }];
 
 function CaseFields({ draft, setDraft, idPrefix, items }: {
   draft: Draft;
@@ -96,7 +95,7 @@ function CaseFields({ draft, setDraft, idPrefix, items }: {
         ? draft.sub_en : (CASE_SUB_EN[v] || peer?.sub_en || ''),
     });
   };
-  const field = (k: 'name' | 'name_en', label: string, placeholder = '') => (
+  const field = (k: 'name' | 'name_en' | 'name_ja' | 'cat_ja' | 'sub_ja', label: string, placeholder = '') => (
     <div className="grid gap-2">
       <Label htmlFor={`${idPrefix}-${k}`}>{label}</Label>
       <Input
@@ -107,27 +106,39 @@ function CaseFields({ draft, setDraft, idPrefix, items }: {
       />
     </div>
   );
-  const area = (k: 'result' | 'result_en', label: string) => (
+  const area = (k: 'result' | 'result_en' | 'result_ja', label: string) => (
     <div className="grid gap-2">
       <Label htmlFor={`${idPrefix}-${k}`}>{label}</Label>
       <Textarea
         id={`${idPrefix}-${k}`}
-        className="min-h-20"
+        className="min-h-28"
         value={draft[k]}
         onChange={(e) => setDraft({ ...draft, [k]: e.target.value })}
       />
     </div>
   );
   return (
-    <>
-    <div className="grid gap-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+    <LangColumns
+      zh={<>
         <div className="grid gap-2">
-          <Label>分类（中文）</Label>
+          <Label>分类</Label>
           <TagSelect value={draft.cat} onChange={pickCat} options={catOptions} />
         </div>
         <div className="grid gap-2">
-          <Label>Category (English)</Label>
+          <Label>二级分类（可选）</Label>
+          <TagSelect
+            value={draft.sub}
+            onChange={pickSub}
+            options={[SUB_NONE, ...subOptions]}
+            placeholder="无二级分类"
+          />
+        </div>
+        {field('name', '案件名称')}
+        {area('result', '结果描述')}
+      </>}
+      en={<>
+        <div className="grid gap-2">
+          <Label>Category</Label>
           <TagSelect
             value={draft.cat_en}
             onChange={(v) => setDraft({ ...draft, cat_en: v })}
@@ -136,16 +147,7 @@ function CaseFields({ draft, setDraft, idPrefix, items }: {
           />
         </div>
         <div className="grid gap-2">
-          <Label>二级分类（中文，可选）</Label>
-          <TagSelect
-            value={draft.sub}
-            onChange={pickSub}
-            options={[SUB_NONE, ...subOptions]}
-            placeholder="无二级分类"
-          />
-        </div>
-        <div className="grid gap-2">
-          <Label>Subcategory (English)</Label>
+          <Label>Subcategory</Label>
           <TagSelect
             value={draft.sub_en}
             onChange={(v) => setDraft({ ...draft, sub_en: v === SUB_NONE ? '' : v })}
@@ -153,14 +155,17 @@ function CaseFields({ draft, setDraft, idPrefix, items }: {
             placeholder="Shown on the English practice page"
           />
         </div>
-        {field('name', '案件名称（中文）')}
-        {field('name_en', 'Case name (English)', 'Appears on the English site once filled')}
-        {area('result', '结果描述（中文）')}
-        {area('result_en', 'Result (English)')}
-      </div>
-    </div>
-    <JaFields draft={draft} setDraft={setDraft} idPrefix={idPrefix} fields={CASE_JA} />
-    </>
+        {field('name_en', 'Case name', 'Appears on the English site once filled')}
+        {area('result_en', 'Result')}
+      </>}
+      ja={<>
+        {field('cat_ja', '分類')}
+        {field('sub_ja', 'サブ分類')}
+        {field('name_ja', '事件名')}
+        {area('result_ja', '結果')}
+      </>}
+      hint="英文 / 日文栏留空时，该语言的页面不显示这条业绩。"
+    />
   );
 }
 
@@ -251,6 +256,22 @@ export default function CasesPanel() {
     );
   }, []);
 
+  if (addOpen) {
+    return (
+      <EditPage title="添加案例" onCancel={() => setAddOpen(false)} onSave={add} busy={busy} saveLabel="添加">
+        <CaseFields draft={draft} setDraft={setDraft} idPrefix="c-add" items={items} />
+      </EditPage>
+    );
+  }
+
+  if (editing) {
+    return (
+      <EditPage title="编辑案例" onCancel={() => setEditing(null)} onSave={saveEdit} busy={busy} saveLabel="保存">
+        <CaseFields draft={eDraft} setDraft={setEDraft} idPrefix="c-edit" items={items} />
+      </EditPage>
+    );
+  }
+
   return (
     <div className="grid gap-4">
       {loading ? (
@@ -273,27 +294,7 @@ export default function CasesPanel() {
         />
       )}
 
-      <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
-          <DialogHeader><DialogTitle>添加案例</DialogTitle></DialogHeader>
-          <CaseFields draft={draft} setDraft={setDraft} idPrefix="c-add" items={items} />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setAddOpen(false)}>取消</Button>
-            <Button onClick={add} disabled={busy}>添加</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
-      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
-          <DialogHeader><DialogTitle>编辑案例</DialogTitle></DialogHeader>
-          <CaseFields draft={eDraft} setDraft={setEDraft} idPrefix="c-edit" items={items} />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setEditing(null)}>取消</Button>
-            <Button onClick={saveEdit} disabled={busy}>保存</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
       <AlertDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
         <AlertDialogContent>

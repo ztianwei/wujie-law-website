@@ -4,6 +4,9 @@ import ContentPage, { contentPageTitle } from '@/components/ContentPage';
 
 const SLUG = 'practice';
 
+/* 页顶「常年法律顾问客户」区块运行时读 sections，与 about 同理不能用 ISR（见 about/page.tsx） */
+export const dynamic = 'force-dynamic';
+
 export async function generateMetadata(
   { params }: { params: Promise<{ locale: string }> }
 ): Promise<Metadata> {

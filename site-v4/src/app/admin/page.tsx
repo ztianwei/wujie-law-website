@@ -186,6 +186,7 @@ export default function AdminPage() {
           {section === 'videos' && <VideosPanel />}
           {section === 'articles' && <ArticlesPanel />}
           {section === 'qa' && <QaPanel />}
+          {section === 'practice' && <SectionsPanel page="practice" title="主要业绩 · 顾问客户" />}
           {section === 'cases' && <CasesPanel />}
           {section === 'media' && <MediaPanel />}
           {section === 'quotes' && <QuotesPanel />}

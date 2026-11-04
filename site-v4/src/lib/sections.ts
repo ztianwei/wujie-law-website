@@ -98,11 +98,15 @@ export function renderInline(
   return renderBody(type, body, '', locale);
 }
 
-export function renderSections(items: SectionEntry[], page: string, locale: string) {
+/* cls：外层容器 class，默认 about 页的单栏排版；主要业绩页顶部用 `container wide page-intro`
+ * 与下方业绩墙同宽、h2 与「刑事辩护」等一级分类标题同级样式（见 site.css .page-intro） */
+export function renderSections(
+  items: SectionEntry[], page: string, locale: string, cls = 'container prose',
+) {
   const html = items
     .filter((s) => s.page === page)
     .map((s) => renderSection(s, locale))
     .filter(Boolean)
     .join('\n\n  ');
-  return html ? `\n<div class="container prose" data-reveal>\n  ${html}\n</div>\n` : '';
+  return html ? `\n<div class="${cls}" data-reveal>\n  ${html}\n</div>\n` : '';
 }
